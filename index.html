@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0A2E38">
+<meta name="description" content="Experiencia educativa interactiva sobre el tratamiento ambulatorio de la infección urinaria y el uso responsable de antimicrobianos.">
+<meta property="og:title" content="Desafío Clínico ITU">
+<meta property="og:description" content="Pon a prueba tus decisiones clínicas y controla la resistencia antimicrobiana.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A2E38'/%3E%3Cpath d='M20 12h24v8l-7 9v17a11 11 0 0 1-22 0V29l-7-9v-8h12Z' fill='none' stroke='%2336E0CE' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M17 39h20' stroke='%2355D68B' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Desafío Clínico ITU · Tratamiento ambulatorio de la infección urinaria</title>
+<style>
+:root{
+  /* base */
+  --ink:#0A2E38; --lab:#12495B; --agar:#1C8062; --turq:#36E0CE; --ok:#55D68B;
+  --paper:#EAF7F8; --grey:#A6C6D1; --grey-2:#7599A6;
+  --warn:#FFD166; --amber:#F4A62A; --orange:#F47732;
+  --red:#FF4D3D; --deep:#A91D26; --mag:#E74880; --crit:#21090D;
+  --gram:#E0709B;
+  /* estado (sobreescrito por data-state) */
+  --acc:#36E0CE; --acc2:#55D68B; --edge:#1E6C80; --glow:rgba(54,224,206,.28);
+  --line:#1E6C80; --line-soft:#17545F; --panel:#12495B;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --disp:"Rajdhani","Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --tech:"Orbitron","Rajdhani",ui-monospace,"SF Mono",Menlo,Consolas,sans-serif;
+  --code:ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --r:14px;
+}
+body[data-state="1"]{--acc:#FFD166;--acc2:#F4A62A;--edge:#6B5524;--glow:rgba(255,209,102,.26);--line:#5C4A22;--line-soft:#3E3418}
+body[data-state="2"]{--acc:#F47732;--acc2:#FFD166;--edge:#7A4520;--glow:rgba(244,119,50,.28);--line:#6B3D1E;--line-soft:#472816}
+body[data-state="3"]{--acc:#FF4D3D;--acc2:#E74880;--edge:#7A2028;--glow:rgba(255,77,61,.3);--line:#6E2229;--line-soft:#4A171C}
+body[data-state="4"]{--acc:#FF4D3D;--acc2:#E74880;--edge:#A91D26;--glow:rgba(255,77,61,.42);--line:#8A1C24;--line-soft:#5A1218}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ink); color:var(--paper);
+  font-family:var(--sans); font-size:16px; line-height:1.55; min-height:100vh;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+
+/* ===================== ambiente de laboratorio ===================== */
+#ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.tintl{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+#t0{background:radial-gradient(1100px 760px at 12% -12%,#16576B 0%,transparent 62%),radial-gradient(900px 620px at 100% 108%,#12615A 0%,transparent 58%),#0A2E38}
+#t1{background:radial-gradient(1100px 760px at 12% -12%,#43391A 0%,transparent 62%),radial-gradient(900px 620px at 100% 108%,#4A3E18 0%,transparent 58%),#152A2C}
+#t2{background:radial-gradient(1100px 760px at 12% -12%,#4E2C14 0%,transparent 62%),radial-gradient(900px 620px at 100% 108%,#553114 0%,transparent 58%),#1D1A1C}
+#t3{background:radial-gradient(1100px 760px at 12% -12%,#5C1720 0%,transparent 62%),radial-gradient(900px 620px at 100% 108%,#4E132A 0%,transparent 58%),#221216}
+#t4{background:radial-gradient(1000px 700px at 50% -10%,#6E1018 0%,transparent 60%),radial-gradient(900px 620px at 80% 110%,#5A0E2A 0%,transparent 58%),#21090D}
+body[data-state="0"] #t0,body[data-state="1"] #t1,body[data-state="2"] #t2,
+body[data-state="3"] #t3,body[data-state="4"] #t4{opacity:1}
+#grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(var(--glow) 1px,transparent 1px),linear-gradient(90deg,var(--glow) 1px,transparent 1px);
+  background-size:56px 56px;opacity:.16;
+  mask-image:radial-gradient(1000px 800px at 50% 15%,#000 0%,transparent 88%);
+  transition:opacity 1s
+}
+#scan{
+  position:absolute;left:0;right:0;height:220px;
+  background:linear-gradient(180deg,transparent,var(--glow),transparent);
+  opacity:.28;animation:scanmove 9s linear infinite
+}
+@keyframes scanmove{0%{transform:translateY(-240px)}100%{transform:translateY(100vh)}}
+#motes{position:absolute;inset:0}
+.mote{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--acc);opacity:.22;animation:float linear infinite}
+@keyframes float{0%{transform:translate(0,0)}50%{transform:translate(22px,-40px)}100%{transform:translate(-14px,-88px);opacity:0}}
+#vig{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%)}
+body.no-fx #scan,body.no-fx #motes{display:none}
+
+/* franja de alerta */
+#alertBanner{
+  position:fixed;top:0;left:0;right:0;z-index:60;pointer-events:none;
+  background:repeating-linear-gradient(45deg,var(--red) 0 18px,#2A0A0A 18px 36px);
+  color:#fff;font-family:var(--tech);font-size:12px;letter-spacing:.34em;text-transform:uppercase;
+  text-align:center;padding:9px 8px;transform:translateY(-100%);transition:transform .35s ease
+}
+#alertBanner.on{transform:none;animation:bannerpulse .9s ease-in-out infinite}
+#alertBanner span{background:#2A0A0A;padding:3px 14px;border-radius:4px}
+@keyframes bannerpulse{50%{filter:brightness(1.45)}}
+#glitch{position:fixed;inset:0;z-index:59;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(0deg,rgba(255,77,61,.25) 0 2px,transparent 2px 4px)}
+#glitch.on{animation:gl .42s steps(3,end) 2}
+@keyframes gl{0%{opacity:0;transform:none}30%{opacity:.85;transform:translateX(-6px)}60%{opacity:.5;transform:translateX(5px)}100%{opacity:0}}
+
+#fxLayer{position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden}
+#app{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:0 20px 72px}
+
+/* ===================== tipografía ===================== */
+.eyebrow{font-family:var(--tech);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);margin:0 0 10px;transition:color .8s}
+h1,h2,h3,h4{font-family:var(--disp);margin:0 0 10px;line-height:1.1;letter-spacing:.004em;font-weight:700}
+h1{font-size:clamp(32px,5vw,54px)}
+h2{font-size:clamp(24px,3vw,34px)}
+h3{font-size:21px}h4{font-size:17px;font-weight:600}
+p{margin:0 0 12px}
+.lead{color:#C7E0E8;font-size:17px}
+.muted{color:var(--grey)}
+small,.small{font-size:13px}
+.mono{font-family:var(--code)}
+ul{margin:0 0 12px;padding-left:20px}li{margin-bottom:6px}
+a{color:var(--acc)}
+
+/* ===================== barra superior ===================== */
+#topbar{
+  display:none;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:13px 18px;margin:16px 0 22px;
+  background:linear-gradient(180deg,rgba(20,80,97,.85),rgba(10,46,56,.92));
+  border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:0 0 0 1px rgba(255,255,255,.02),0 14px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
+  backdrop-filter:blur(7px);transition:border-color .8s
+}
+#topbar.on{display:flex}
+.brandmark{display:flex;align-items:center;gap:11px;margin-right:auto}
+.brandmark b{display:block;font-family:var(--disp);font-size:16px;font-weight:700;letter-spacing:.01em}
+.brandmark span{display:block;font-family:var(--tech);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey-2)}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:blip 1.8s ease-in-out infinite}
+@keyframes blip{50%{opacity:.25}}
+.who{font-family:var(--sans);font-size:12px;background:rgba(54,224,206,.08);border:1px solid var(--edge);color:var(--paper);padding:7px 12px;border-radius:999px;transition:border-color .8s}
+.who b{color:var(--acc)}
+.topbtn{font-family:var(--tech);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;background:transparent;border:1px solid var(--line);color:var(--grey);padding:8px 12px;border-radius:8px;cursor:pointer;transition:.18s}
+.topbtn:hover{border-color:var(--acc);color:var(--paper);box-shadow:0 0 14px var(--glow)}
+.topbtn.act{color:var(--acc);border-color:var(--acc)}
+
+/* ===================== pantallas ===================== */
+.screen{display:none}
+.screen.on{display:block;animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ===================== tarjetas ===================== */
+.card{
+  position:relative;
+  background:linear-gradient(180deg,rgba(20,80,97,.78),rgba(10,46,56,.9));
+  border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.045);
+  transition:border-color .8s ease,box-shadow .8s ease
+}
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:var(--r);pointer-events:none;
+  background:linear-gradient(180deg,var(--glow),transparent 42%);opacity:.5;transition:opacity .8s
+}
+.flash{animation:flashfx .9s ease}
+@keyframes flashfx{0%{box-shadow:0 0 0 0 var(--glow)}35%{box-shadow:0 0 34px 3px var(--glow)}100%{box-shadow:0 18px 50px rgba(0,0,0,.45)}}
+
+/* ===================== bienvenida ===================== */
+.welcome{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;min-height:88vh;padding:30px 0}
+.dishwrap{position:relative;display:flex;align-items:center;justify-content:center}
+.dishwrap svg{width:100%;max-width:470px;height:auto;filter:drop-shadow(0 25px 60px rgba(0,0,0,.55))}
+.form-card{padding:30px}
+label{display:block;font-family:var(--tech);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);margin:0 0 7px}
+input[type=text]{width:100%;padding:13px 14px;background:rgba(6,34,43,.7);color:var(--paper);border:1px solid var(--line);border-radius:10px;font-family:var(--sans);font-size:16px;transition:.18s}
+input[type=text]:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
+.field{margin-bottom:18px}
+.err{color:var(--red);font-family:var(--sans);font-size:12px;min-height:18px;margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--tech);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;padding:14px 22px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:.2s}
+.btn-primary{background:linear-gradient(180deg,var(--turq),#1B8E85);color:#03202B;border-color:#5CEBDB}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(54,224,206,.32)}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--paper)}
+.btn-ghost:hover{border-color:var(--acc);background:var(--glow)}
+.btn-danger{background:linear-gradient(180deg,#FF6B5C,#A91D26);color:#fff;border-color:#FF8A7C}
+.btn-danger:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,77,61,.35)}
+.btn-full{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ===================== dashboard ===================== */
+.dash{display:grid;grid-template-columns:262px 1fr;gap:26px;align-items:start}
+.railwrap{position:sticky;top:18px}
+.rail{padding:16px 12px}
+.rail-h{font-family:var(--tech);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--grey-2);padding:0 8px 10px}
+.rail button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:transparent;border:0;border-left:2px solid transparent;color:var(--grey);font-family:var(--sans);font-size:14px;padding:9px 10px;border-radius:0 8px 8px 0;cursor:pointer;transition:.16s}
+.rail button:hover{color:var(--paper);background:var(--glow);transform:translateX(2px)}
+.rail button.sel{color:var(--paper);background:var(--glow);border-left-color:var(--acc)}
+.rail button i{font-family:var(--tech);font-style:normal;font-size:11px;color:var(--acc);min-width:20px;opacity:.6}
+.rail button.sel i{opacity:1}
+.doc{padding:30px 32px;min-height:520px;overflow:hidden}
+.doc h2{margin-bottom:4px}
+.doc .src{font-family:var(--tech);font-size:11px;letter-spacing:.1em;color:var(--grey-2);text-transform:uppercase;margin-bottom:22px;display:block}
+.doc h3{margin:26px 0 8px;color:var(--acc);transition:color .8s}
+.doc h3:first-of-type{margin-top:14px}
+.doc>*{animation:rise .5s ease both}
+.doc>*:nth-child(2){animation-delay:.04s}.doc>*:nth-child(3){animation-delay:.08s}
+.doc>*:nth-child(4){animation-delay:.12s}.doc>*:nth-child(5){animation-delay:.16s}
+.doc>*:nth-child(6){animation-delay:.2s}.doc>*:nth-child(7){animation-delay:.24s}
+.doc>*:nth-child(n+8){animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:14px;margin:14px 0 18px}
+.tile{
+  position:relative;overflow:hidden;background:rgba(8,42,52,.55);
+  border:1px solid var(--line-soft);border-left:3px solid var(--edge);border-radius:12px;padding:15px 16px;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s,background .25s
+}
+.tile::after{
+  content:"";position:absolute;right:-24px;top:-24px;width:72px;height:72px;border-radius:50%;
+  border:1px solid var(--acc);opacity:.12;transition:.35s
+}
+.tile:hover{transform:translateY(-4px);border-color:var(--acc);border-left-color:var(--acc);background:rgba(6,32,44,.8);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 30px var(--glow)}
+.tile:hover::after{transform:scale(1.35) rotate(45deg);opacity:.3}
+.tile h4{color:var(--paper);margin-bottom:6px}
+.tile p{margin:0;font-size:14px;color:var(--grey)}
+.tile .tag{font-family:var(--tech);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:8px;transition:color .8s}
+
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:14.5px}
+thead th{font-family:var(--tech);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);transition:color .8s}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:#D3E9EF}
+tbody tr{transition:background .2s}
+tbody tr:hover td{background:var(--glow)}
+td b{color:#fff}
+
+.note,.warn,.stop{padding:12px 15px;border-radius:0 10px 10px 0;margin:14px 0;font-size:14.5px;position:relative;overflow:hidden}
+.note{border-left:3px solid var(--turq);background:rgba(54,224,206,.08)}
+.warn{border-left:3px solid var(--warn);background:rgba(255,209,102,.09)}
+.stop{border-left:3px solid var(--red);background:rgba(255,77,61,.1)}
+.pend{display:inline-block;font-family:var(--tech);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--warn);border:1px dashed rgba(255,209,102,.55);border-radius:6px;padding:2px 7px;margin-right:6px}
+
+.algo{display:flex;flex-direction:column;margin:16px 0 22px}
+.algo-step{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start;padding:12px 0}
+.algo-node{background:rgba(8,42,52,.55);border:1px solid var(--line);border-radius:11px;padding:13px 15px;transition:.25s}
+.algo-node:hover{border-color:var(--acc);transform:translateX(3px)}
+.algo-node b{display:block;color:var(--acc);font-family:var(--tech);font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin-bottom:5px}
+.algo-dot{width:34px;display:flex;flex-direction:column;align-items:center}
+.algo-dot span{width:11px;height:11px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--glow)}
+.algo-dot i{flex:1;width:1px;background:var(--line);min-height:34px;margin-top:5px}
+.algo-step:last-child .algo-dot i{display:none}
+.startbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+
+/* ===================== juego ===================== */
+.game{display:grid;grid-template-columns:1fr 410px;gap:24px;align-items:start;position:relative}
+.qcard{padding:28px 30px;position:relative;overflow:hidden}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.qtype{font-family:var(--tech);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#03202B;background:var(--acc);padding:4px 10px;border-radius:999px;transition:background .8s}
+.qnum{font-family:var(--tech);font-size:11px;letter-spacing:.14em;color:var(--grey-2);text-transform:uppercase}
+.vignette{background:rgba(8,42,52,.58);border:1px solid var(--line-soft);border-left:3px solid var(--agar);border-radius:0 12px 12px 0;padding:15px 17px;margin-bottom:20px}
+.vignette .tag{font-family:var(--tech);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ok);display:block;margin-bottom:7px}
+.vignette p{margin:0;font-size:15px;color:#D3E9EF}
+.qtext{font-family:var(--sans);font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0 0 18px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{position:relative;overflow:hidden;display:flex;gap:13px;align-items:flex-start;width:100%;text-align:left;background:rgba(8,42,52,.48);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--paper);font-family:var(--sans);font-size:15.5px;line-height:1.45;cursor:pointer;transition:.16s}
+.opt:hover:not(:disabled){border-color:var(--acc);background:var(--glow);transform:translateX(3px);box-shadow:inset 0 0 24px var(--glow)}
+.opt:disabled{cursor:default}
+.opt .key{font-family:var(--tech);font-size:12px;color:var(--acc);border:1px solid var(--line);border-radius:7px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px;transition:.2s}
+.opt.firing-ok{border-color:var(--ok);animation:pulseok .7s ease 2}
+.opt.firing-bad{border-color:var(--red);animation:pulsebad .5s ease 3}
+@keyframes pulseok{0%,100%{box-shadow:inset 0 0 0 rgba(85,214,139,0)}50%{box-shadow:inset 0 0 40px rgba(85,214,139,.5),0 0 24px rgba(85,214,139,.35)}}
+@keyframes pulsebad{0%,100%{box-shadow:inset 0 0 0 rgba(255,77,61,0);transform:translateX(0)}50%{box-shadow:inset 0 0 40px rgba(255,77,61,.5);transform:translateX(-3px)}}
+.opt.ok{border-color:var(--ok);background:rgba(85,214,139,.15)}
+.opt.ok .key{background:var(--ok);color:#03202B;border-color:var(--ok)}
+.opt.bad{border-color:var(--red);background:rgba(255,77,61,.14)}
+.opt.bad .key{background:var(--red);color:#2B0B05;border-color:var(--red)}
+.opt.dim{opacity:.42}
+
+/* chip de resultado inmediato */
+.chip{
+  display:flex;align-items:center;gap:11px;margin-top:18px;padding:13px 16px;border-radius:12px;
+  font-family:var(--tech);font-size:13px;letter-spacing:.06em;text-transform:uppercase;
+  animation:chipin .5s cubic-bezier(.2,1.2,.3,1) both;position:relative;overflow:hidden
+}
+@keyframes chipin{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+.chip.good{background:rgba(85,214,139,.16);border:1px solid var(--ok);color:#A9F0C6}
+.chip.bad{background:rgba(255,77,61,.16);border:1px solid var(--red);color:#FFC0B6}
+.chip::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-100%);animation:sweep 1.1s ease .18s}
+@keyframes sweep{to{transform:translateX(100%)}}
+.chip b{font-weight:600}
+
+.fb{margin-top:16px;border-radius:12px;padding:18px 20px;border:1px solid var(--line);animation:rise .45s ease both}
+.fb.good{border-color:var(--ok);background:linear-gradient(180deg,rgba(85,214,139,.15),rgba(85,214,139,.04))}
+.fb.bad{border-color:var(--red);background:linear-gradient(180deg,rgba(255,77,61,.15),rgba(255,77,61,.04))}
+.fb-h{display:flex;align-items:center;gap:10px;font-family:var(--tech);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
+.fb.good .fb-h{color:var(--ok)}
+.fb.bad .fb-h{color:var(--red)}
+.fb p{font-size:15px}
+.fb .ref{font-family:var(--sans);font-size:11.5px;color:var(--grey);border-top:1px solid var(--line-soft);padding-top:11px;margin:14px 0 0}
+.evolve{font-family:var(--tech);font-size:12.5px;padding:11px 13px;border-radius:9px;margin:0 0 12px;background:rgba(8,42,52,.5)}
+.fb.good .evolve{color:var(--ok)}
+.fb.bad .evolve{color:var(--warn)}
+.fb-actions{display:flex;justify-content:flex-end;margin-top:16px}
+
+/* transición entre preguntas */
+#qtrans{
+  position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+  background:rgba(8,40,50,.95);border-radius:var(--r);text-align:center;padding:24px
+}
+#qtrans.on{display:flex;animation:fade .3s ease both}
+#qtrans .in{max-width:460px}
+#qtrans .lbl{font-family:var(--tech);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc);margin-bottom:14px;animation:blip 1s ease-in-out infinite}
+#qtrans h3{font-size:22px;margin-bottom:10px}
+#qtrans .rows{font-family:var(--sans);font-size:11.5px;color:var(--grey);text-align:left;display:inline-block;margin-top:8px}
+#qtrans .rows div{display:flex;justify-content:space-between;gap:26px;padding:4px 0;border-bottom:1px dashed var(--line-soft)}
+#qtrans .rows b{color:var(--paper)}
+#qtrans .ldr{height:3px;background:var(--line-soft);border-radius:9px;overflow:hidden;margin-top:18px}
+#qtrans .ldr i{display:block;height:100%;width:0;background:var(--acc);animation:ldr 1s ease forwards}
+@keyframes ldr{to{width:100%}}
+
+/* ===================== monitor ===================== */
+.monitor{position:sticky;top:18px;padding:20px}
+.monitor.shake{animation:shk .5s ease}
+@keyframes shk{0%,100%{transform:translate(0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
+.mon-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.status{font-family:var(--tech);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid var(--acc);color:var(--acc);background:var(--glow);transition:.6s}
+.status.crit{animation:blip 1.1s ease-in-out infinite}
+.stage{position:relative;border-radius:12px;border:1px solid var(--line-soft);overflow:hidden;background:radial-gradient(circle at 50% 45%,#17607A 0%,#0A2E38 72%);transition:background 1.2s ease,box-shadow 1s ease}
+body[data-state="1"] .stage{background:radial-gradient(circle at 50% 45%,#4A3C18 0%,#1A2A2C 74%);box-shadow:inset 0 0 60px rgba(255,209,102,.18)}
+body[data-state="2"] .stage{background:radial-gradient(circle at 50% 45%,#5A2E14 0%,#221A1C 74%);box-shadow:inset 0 0 70px rgba(244,119,50,.26)}
+body[data-state="3"] .stage{background:radial-gradient(circle at 50% 45%,#5E141B 0%,#1B0B0F 74%);box-shadow:inset 0 0 84px rgba(255,77,61,.34)}
+body[data-state="4"] .stage{background:radial-gradient(circle at 50% 45%,#7A121C 0%,#21090D 74%);box-shadow:inset 0 0 110px rgba(255,77,61,.5);animation:alarm 2s ease-in-out infinite}
+@keyframes alarm{0%,100%{box-shadow:inset 0 0 90px rgba(255,77,61,.4)}50%{box-shadow:inset 0 0 140px rgba(255,77,61,.75)}}
+.stage svg.main{display:block;width:100%;height:auto;position:relative;z-index:3}
+#bactG{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+#bactG.hit{animation:hit .6s ease}
+@keyframes hit{0%,100%{filter:none}25%{filter:brightness(2.5) saturate(.35)}60%{filter:brightness(1.35)}}
+.mech-layer{opacity:0;transition:opacity .7s ease;transform-box:fill-box;transform-origin:center}
+.mech-layer.on{opacity:1}
+.mech-layer.detach{animation:detach 1s ease forwards}
+@keyframes detach{0%{opacity:1}40%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(38px,-46px) rotate(28deg)}}
+.mech-layer.arrive{animation:arrive .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes arrive{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.22)}100%{transform:scale(1)}}
+.mlabel{font-family:var(--tech);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;fill:var(--paper);opacity:.85}
+.halo{transition:r 1s cubic-bezier(.2,.8,.2,1),fill 1s}
+.stagefoot{font-family:var(--tech);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-2);padding:9px 2px 0;text-align:center}
+
+/* bacterias secundarias */
+#swarm{position:absolute;inset:0;z-index:2;overflow:hidden}
+.sb{position:absolute;width:26px;height:11px;border-radius:6px;background:linear-gradient(180deg,#F09BBB,#A03F68);opacity:.4;animation:drift linear infinite;will-change:transform}
+.sb::before,.sb::after{content:"";position:absolute;top:50%;width:9px;height:1.5px;background:currentColor;color:#F09BBB;opacity:.7}
+.sb::before{left:-9px}.sb::after{right:-9px}
+.sb.b1{filter:blur(1.2px);opacity:.28}
+.sb.b2{filter:blur(2.4px);opacity:.2}
+.sb.pop{animation:pop .8s ease both,drift linear infinite}
+@keyframes pop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.25);opacity:.75}100%{opacity:.4}}
+.sb.die{animation:die .7s ease forwards}
+@keyframes die{to{opacity:0;transform:scale(.2)}}
+@keyframes drift{
+  0%{transform:translate(0,0) rotate(0deg)}
+  20%{transform:translate(26px,-16px) rotate(24deg)}
+  45%{transform:translate(-18px,22px) rotate(-16deg)}
+  70%{transform:translate(30px,14px) rotate(38deg)}
+  100%{transform:translate(0,0) rotate(0deg)}
+}
+body.no-fx .sb{animation:none!important}
+body[data-state="3"] .sb,body[data-state="4"] .sb{background:linear-gradient(180deg,#FF8FA8,#A91D26);opacity:.55}
+
+/* medidores */
+.meters{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.meter-row{display:flex;justify-content:space-between;font-family:var(--tech);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.meter-row b{color:var(--paper);letter-spacing:.04em}
+.bar{height:7px;border-radius:99px;background:rgba(6,30,38,.8);border:1px solid var(--line-soft);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1B8E85,var(--turq));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar.risk i{background:linear-gradient(90deg,var(--ok),var(--warn),var(--red))}
+.bar.load i{background:linear-gradient(90deg,var(--gram),var(--mag))}
+.ecg{margin-top:14px;height:44px;border:1px solid var(--line-soft);border-radius:9px;background:rgba(6,34,43,.66);overflow:hidden;position:relative}
+.ecg svg{width:100%;height:100%;display:block}
+.ecg path{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;animation:trace 3.2s linear infinite;transition:stroke .8s}
+@keyframes trace{to{stroke-dashoffset:-600}}
+body.no-fx .ecg path{animation:none;stroke-dashoffset:0}
+.leds{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.led{width:8px;height:8px;border-radius:2px;background:var(--line);transition:.4s}
+.led.on{background:var(--acc);box-shadow:0 0 9px var(--acc);animation:blip 1.6s ease-in-out infinite}
+.led.on:nth-child(2){animation-delay:.2s}.led.on:nth-child(3){animation-delay:.4s}
+.led.on:nth-child(4){animation-delay:.6s}.led.on:nth-child(5){animation-delay:.8s}
+.mechlist{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:13px}
+.mechlist .rail-h{padding-left:0}
+.mechlist ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px}
+.mechlist li{font-family:var(--sans);font-size:11.5px;color:#F4D8A8;display:flex;gap:8px;align-items:flex-start;margin:0;animation:rise .5s ease both}
+.mechlist li::before{content:"▲";color:var(--warn);font-size:9px;line-height:1.6}
+.mechlist li.none{color:var(--turq)}
+.mechlist li.none::before{content:"●";color:var(--turq)}
+.plate-msg{font-family:var(--tech);font-size:10.5px;letter-spacing:.08em;text-align:center;padding:7px;border-radius:8px;margin-top:8px;opacity:0;transition:opacity .4s}
+.plate-msg.on{opacity:1}
+.plate-msg.good{color:var(--ok);background:rgba(85,214,139,.12)}
+.plate-msg.bad{color:var(--red);background:rgba(255,77,61,.12)}
+
+/* proyectil antimicrobiano */
+.proj{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;z-index:56;will-change:transform}
+.proj .disc{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#CFEFF2 60%,#8FC6CE);
+  display:flex;align-items:center;justify-content:center;font-family:var(--tech);font-size:11px;font-weight:700;color:#062330;
+  box-shadow:0 0 22px rgba(255,255,255,.6),0 0 44px var(--glow)}
+.proj.spin .disc{animation:spinp .7s linear infinite}
+@keyframes spinp{to{transform:rotate(360deg)}}
+.ring{position:absolute;border-radius:50%;border:2px solid var(--ok);margin:-30px 0 0 -30px;width:60px;height:60px;z-index:56;animation:ringx 1.1s ease-out forwards}
+@keyframes ringx{0%{transform:scale(.3);opacity:.9}100%{transform:scale(4.6);opacity:0}}
+.ring.bad{border-color:var(--red)}
+.frag{position:absolute;width:9px;height:9px;border-radius:2px;background:#CFEFF2;z-index:56;animation:fragx .9s ease-out forwards}
+@keyframes fragx{to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(220deg) scale(.4)}}
+.conf{position:absolute;z-index:56;animation:confall linear forwards}
+@keyframes confall{0%{opacity:0;transform:translateY(-20px) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(85vh) rotate(560deg)}}
+.wavefx{position:fixed;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid var(--turq);z-index:56;animation:bigwave 1.6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes bigwave{0%{transform:scale(.2);opacity:.95}100%{transform:scale(46);opacity:0}}
+
+/* ===================== resultados ===================== */
+.result{max-width:940px;margin:0 auto}
+.verdict{padding:40px 34px;text-align:center;position:relative;overflow:hidden}
+.verdict.win{border-color:var(--ok);box-shadow:0 0 60px rgba(85,214,139,.22),0 18px 50px rgba(0,0,0,.45)}
+.verdict.lose{border-color:var(--deep);background:linear-gradient(180deg,rgba(90,18,24,.55),rgba(33,9,13,.9))}
+.pulse-ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1px solid var(--ok);opacity:0;pointer-events:none}
+.verdict.win .pulse-ring{animation:ring 3.4s ease-out infinite}
+.verdict.win .pulse-ring:nth-of-type(2){animation-delay:1.1s}
+.verdict.win .pulse-ring:nth-of-type(3){animation-delay:2.2s}
+@keyframes ring{0%{transform:scale(.4);opacity:.5}100%{transform:scale(7);opacity:0}}
+.trophy{width:86px;height:86px;margin:0 auto 12px;display:block;animation:rise .7s ease both}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:24px 0 6px}
+.stat{background:rgba(8,42,52,.55);border:1px solid var(--line-soft);border-radius:12px;padding:14px;transition:.25s}
+.stat:hover{transform:translateY(-3px);border-color:var(--acc)}
+.stat b{display:block;font-family:var(--tech);font-size:23px;letter-spacing:-.02em;color:var(--acc)}
+.stat span{font-family:var(--tech);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey-2)}
+.review{padding:26px 30px;margin-top:22px}
+.rev-item{border:1px solid var(--line-soft);border-radius:12px;padding:16px 18px;margin-bottom:12px;background:rgba(8,42,52,.45);transition:.25s}
+.rev-item:hover{border-color:var(--acc);transform:translateX(3px)}
+.rev-item.wrong{border-left:3px solid var(--red)}
+.rev-item.right{border-left:3px solid var(--ok)}
+.rev-item .qn{font-family:var(--tech);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--grey-2);display:block;margin-bottom:6px}
+.rev-item p{font-size:14.5px;margin:8px 0 0}
+.rev-item .yours{color:#FFB0A2;font-size:14px}
+.rev-item .correct{color:#9CEFC2;font-size:14px}
+.dip-form{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin-top:20px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+
+/* tarjetas informativas finales */
+.facts{padding:28px 30px;margin-top:22px}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+.fact{position:relative;overflow:hidden;border-radius:13px;padding:18px 19px;border:1px solid var(--line-soft);border-top:3px solid var(--acc);background:rgba(8,42,52,.58);animation:rise .6s ease both;transition:transform .25s,box-shadow .25s,border-color .25s}
+.fact:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 0 34px var(--glow);border-color:var(--acc)}
+.fact b{display:block;font-family:var(--tech);font-size:26px;letter-spacing:-.02em;color:var(--acc);margin-bottom:6px;transition:color .8s}
+.fact p{margin:0;font-size:14.5px;color:#D8ECF1}
+.fact em{display:block;font-style:normal;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-soft);font-size:13.5px;color:var(--grey)}
+.fact:nth-child(2){animation-delay:.08s}.fact:nth-child(3){animation-delay:.16s}
+.fact:nth-child(4){animation-delay:.24s}.fact:nth-child(5){animation-delay:.32s}.fact:nth-child(6){animation-delay:.4s}
+.facts.fear .fact{border-top-color:var(--red)}
+.facts.fear .fact b{color:#FF9C84}
+.facts.hope .fact{border-top-color:var(--ok)}
+.facts.hope .fact b{color:var(--ok)}
+
+/* desastre microbiológico */
+.breach{position:relative;overflow:hidden;border:1px solid var(--deep);border-radius:var(--r);background:radial-gradient(circle at 50% 28%,#6E121A 0%,#21090D 74%);padding:36px 28px;margin-bottom:20px;text-align:center;animation:breathe 2.6s ease-in-out infinite}
+.breach::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,77,61,.12) 0 2px,transparent 2px 5px);animation:scan2 7s linear infinite;opacity:.6}
+@keyframes scan2{from{transform:translateY(0)}to{transform:translateY(60px)}}
+@keyframes breathe{0%,100%{box-shadow:inset 0 0 70px rgba(255,77,61,.35)}50%{box-shadow:inset 0 0 160px rgba(255,77,61,.72)}}
+.biohaz{width:100px;height:100px;margin:0 auto 14px;display:block;animation:spin 20s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.breach h2{color:#FFD9CF}
+.breach .siren{font-family:var(--tech);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#FF8A70;border:1px solid rgba(255,138,112,.5);border-radius:999px;padding:6px 16px;display:inline-block;margin-bottom:16px;animation:blink 1.3s steps(2,end) infinite}
+@keyframes blink{50%{opacity:.25}}
+.breach .verdictline{font-family:var(--tech);font-size:clamp(13px,2.4vw,19px);letter-spacing:.06em;color:#fff;background:rgba(255,77,61,.24);border:1px solid rgba(255,138,112,.5);border-radius:10px;padding:14px 16px;margin:16px auto 0;max-width:640px}
+.colony{position:relative;height:130px;margin:22px auto 4px;max-width:560px}
+.colony i{position:absolute;display:block;width:44px;height:18px;border-radius:9px;background:linear-gradient(180deg,#F09BBB,#A03F68);box-shadow:0 0 16px rgba(255,77,61,.6);opacity:0;animation:bloom 3.4s ease-out forwards}
+@keyframes bloom{0%{opacity:0;transform:scale(.2)}25%{opacity:.95}100%{opacity:.6;transform:scale(1.2)}}
+.phase{opacity:0;transform:translateY(14px);animation:rise .7s ease forwards}
+.halo-dead{font-family:var(--tech);font-size:11.5px;color:#FF9C84;letter-spacing:.06em}
+
+/* ===================== accesibilidad / responsive ===================== */
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media (max-width:1040px){
+  .game{grid-template-columns:1fr}
+  .monitor{position:static;order:-1}
+}
+@media (max-width:880px){
+  .welcome{grid-template-columns:1fr;min-height:auto;gap:22px;padding-top:18px}
+  .dishwrap{order:-1}.dishwrap svg{max-width:310px}
+  .dash{grid-template-columns:1fr}
+  .railwrap{position:static}
+  .rail{display:flex;gap:8px;overflow-x:auto;padding:12px}
+  .rail .rail-h{display:none}
+  .rail button{width:auto;white-space:nowrap;border-left:0;border-bottom:2px solid transparent;border-radius:8px;font-size:13px}
+  .rail button.sel{border-left:0;border-bottom-color:var(--acc)}
+  .doc,.qcard,.review,.facts{padding:22px 18px}
+  #app{padding:0 14px 48px}
+  table{font-size:13.5px}
+  thead th,tbody td{padding:9px 8px}
+}
+@media (max-width:560px){
+  .qtext{font-size:17px}
+  .dip-form{grid-template-columns:1fr}
+  .topbtn{font-size:9.5px;padding:7px 8px;letter-spacing:.08em}
+  .breach{padding:26px 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .phase,.doc>*,.fact,.mechlist li{opacity:1!important;transform:none!important}
+  .colony i{opacity:.7!important}
+}
+body.no-fx *{animation-duration:.01ms!important;animation-iteration-count:1!important}
+body.no-fx .phase,body.no-fx .doc>*,body.no-fx .fact,body.no-fx .colony i{opacity:1!important;transform:none!important}
+@media print{body{background:#fff;color:#000}#topbar,.actions,.rail,#ambient{display:none!important}}
+</style>
+</head>
+<body data-state="0">
+
+<div id="ambient" aria-hidden="true">
+  <div class="tintl" id="t0"></div><div class="tintl" id="t1"></div><div class="tintl" id="t2"></div>
+  <div class="tintl" id="t3"></div><div class="tintl" id="t4"></div>
+  <div id="grid"></div><div id="scan"></div><div id="motes"></div><div id="vig"></div>
+</div>
+<div id="alertBanner" aria-hidden="true"><span>⚠ Alerta microbiológica · falla de contención</span></div>
+<div id="glitch" aria-hidden="true"></div>
+<div id="fxLayer" aria-hidden="true"></div>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
+
+<div id="app">
+
+  <header id="topbar">
+    <div class="brandmark">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="1.4" style="color:var(--acc)"/>
+        <circle cx="15" cy="15" r="9" fill="none" stroke="#1C8062" stroke-width="1"/>
+        <ellipse cx="15" cy="15" rx="6" ry="2.6" fill="#E0709B" opacity=".9" transform="rotate(-30 15 15)"/>
+      </svg>
+      <div>
+        <b>Desafío Clínico ITU</b>
+        <span>Simulación de contención microbiológica</span>
+      </div>
+      <span class="dot-live"></span>
+    </div>
+    <div class="who" id="whoBox"></div>
+    <button class="topbtn" id="btnFx" type="button" aria-pressed="false">Reducir animaciones</button>
+    <button class="topbtn" id="btnToDash" type="button">Dashboard</button>
+    <button class="topbtn" id="btnReset" type="button">Salir</button>
+  </header>
+
+  <section class="screen on" id="scWelcome">
+    <div class="welcome">
+      <div>
+        <p class="eyebrow">Capacitación clínica · Atención primaria y urgencia</p>
+        <h1>Tratamiento ambulatorio de la infección urinaria</h1>
+        <p class="lead">Una simulación de contención en dos partes: primero se estudia el protocolo, después se aplica sobre un caso clínico que avanza. Cada decisión modifica el perfil de resistencia de una <i>Escherichia coli</i> en pantalla.</p>
+        <p class="muted small">Contenido clínico elaborado exclusivamente a partir de la <b>Orientación técnica para el uso de antibióticos en infecciones comunitarias de manejo ambulatorio</b>, capítulo de infección urinaria. Lo que ese documento no define aparece marcado como pendiente.</p>
+        <div class="card form-card" style="margin-top:22px">
+          <p class="eyebrow" style="margin-bottom:16px">Registro del participante</p>
+          <div class="field">
+            <label for="inName">Nombre completo (obligatorio)</label>
+            <input type="text" id="inName" autocomplete="name" placeholder="Ej.: María Fernanda Rojas Díaz">
+          </div>
+          <div class="field">
+            <label for="inInst">Establecimiento o institución (opcional)</label>
+            <input type="text" id="inInst" autocomplete="organization" placeholder="Ej.: CESFAM Los Castaños">
+          </div>
+          <p class="err" id="nameErr"></p>
+          <button class="btn btn-primary btn-full" id="btnEnter" type="button">Entrar al laboratorio</button>
+        </div>
+      </div>
+      <div class="dishwrap" id="dishwrap"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="scDash">
+    <div class="dash">
+      <div class="railwrap">
+        <nav class="card rail" id="rail" aria-label="Secciones del protocolo"></nav>
+      </div>
+      <article class="card doc" id="doc" tabindex="-1"></article>
+    </div>
+  </section>
+
+  <section class="screen" id="scGame">
+    <div class="game">
+      <div class="card qcard" id="qcard"></div>
+      <aside class="card monitor" id="monitor"></aside>
+      <div id="qtrans"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="scResult">
+    <div class="result" id="resultBox"></div>
+  </section>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* =========================================================================
+   DESAFÍO CLÍNICO ITU — Tratamiento ambulatorio de la infección urinaria
+   Todo el contenido clínico proviene de la Orientación técnica para el uso
+   de antibióticos en infecciones comunitarias de manejo ambulatorio.
+   Lo no contenido en ese documento se rotula como pendiente de definición.
+   ========================================================================= */
+(function () {
+  "use strict";
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var el = function (id) { return document.getElementById(id); };
+
+  /* ---------------------------------------------------------------- estado */
+  var S = {
+    nombre: "",
+    inst: "",
+    q: 0,
+    puntaje: 0,
+    correctas: 0,
+    mecanismos: [0],      // índices activos de MECH
+    respuestas: [],
+    respondida: false,
+    bonus: 0
+  };
+
+  var PTS = 20;                 // puntos por respuesta correcta
+  var APROBACION = 80;          // puntaje mínimo para aprobar (4 de 5)
+
+  /* --------------------------------------------------- mecanismos de E. coli
+     Nota: el protocolo no describe mecanismos moleculares de resistencia.
+     Los siguientes corresponden a mecanismos reales y documentados de
+     Escherichia coli, y se usan con fines de representación visual.        */
+  var MECH = [
+    {
+      corto: "Betalactamasa de espectro reducido (tipo TEM-1)",
+      largo: "Enzima plasmídica que hidroliza aminopenicilinas. Es el mecanismo más prevalente en E. coli y no compromete a la nitrofurantoína ni a los aminoglucósidos."
+    },
+    {
+      corto: "Betalactamasa de espectro extendido (BLEE, tipo CTX-M)",
+      largo: "Hidroliza cefalosporinas de espectro ampliado. Se transmite por plásmidos, habitualmente junto a resistencia a otras familias."
+    },
+    {
+      corto: "Bomba de expulsión activa (sistema AcrAB–TolC)",
+      largo: "Extrae el antimicrobiano desde el citoplasma. Contribuye especialmente a la disminución de la susceptibilidad a fluoroquinolonas."
+    },
+    {
+      corto: "Disminución de permeabilidad (pérdida de porinas OmpF/OmpC)",
+      largo: "Reduce el ingreso del antimicrobiano a través de la membrana externa. Potencia el efecto de las betalactamasas."
+    },
+    {
+      corto: "Biopelícula y transferencia de plásmidos por conjugación",
+      largo: "La biopelícula dificulta la acción antimicrobiana y la conjugación disemina los genes de resistencia a otras enterobacterias."
+    }
+  ];
+
+  var MSG_MAL = [
+    "La presión antimicrobiana favoreció la selección de resistencia.",
+    "El tratamiento elegido presenta cobertura inadecuada.",
+    "La bacteria adquirió un nuevo mecanismo de resistencia.",
+    "La susceptibilidad antimicrobiana ha disminuido.",
+    "Alerta: aumenta el riesgo de fracaso terapéutico."
+  ];
+  var MSG_BIEN = [
+    "Conducta correcta según el protocolo. Disminuye la presión de selección antimicrobiana.",
+    "La bacteria ha perdido un mecanismo de resistencia. Mejora el perfil de susceptibilidad.",
+    "El microorganismo vuelve a ser susceptible a determinados antimicrobianos.",
+    "Mejora la probabilidad de éxito terapéutico."
+  ];
+
+  /* -------------------------------------------------------------- preguntas */
+  var QUESTIONS = [
+    {
+      tipo: "Selección de conducta clínica",
+      etapa: "Etapa 1 · Consulta espontánea en CESFAM",
+      caso: "Mujer de 28 años, sin comorbilidades y sin embarazo. Consulta por disuria, poliaquiuria y urgencia miccional de dos días de evolución. Está afebril, sin dolor lumbar ni puñopercusión positiva, y no refiere antecedentes de alteraciones anátomo-funcionales de la vía urinaria.",
+      pregunta: "¿Cuál es la conducta inicial que corresponde según el protocolo?",
+      opciones: [
+        "Solicitar orina completa, urocultivo y antibiograma, y esperar el resultado antes de iniciar antibióticos.",
+        "Diagnosticar cistitis aguda no complicada por la sintomatología e iniciar tratamiento antimicrobiano empírico, sin exámenes complementarios.",
+        "Solicitar orina completa, urocultivo y ecografía renal y vesical antes de decidir la conducta.",
+        "No iniciar tratamiento y repetir la evaluación en 72 horas para ver si los síntomas ceden."
+      ],
+      correcta: 1,
+      explica: "En mujeres adultas sin comorbilidades, el diagnóstico de cistitis aguda puede realizarse por la sintomatología y no requiere exámenes complementarios. El tratamiento es empírico desde la primera consulta.",
+      corrige: "Retrasar el tratamiento o exigir exámenes que el protocolo no pide prolonga los síntomas sin beneficio. El urocultivo con antibiograma se reserva para hombres, embarazadas, alteraciones anátomo-funcionales de la vía urinaria, diabetes mellitus descompensada, inmunodepresión, insuficiencia renal o síntomas atípicos.",
+      ref: "Tratamiento de la infección urinaria en adultos → ITU baja"
+    },
+    {
+      tipo: "Selección del antimicrobiano",
+      etapa: "Etapa 2 · Indicación de tratamiento",
+      caso: "Se confirma clínicamente una cistitis aguda no complicada. La paciente no tiene alergias conocidas ni insuficiencia renal, y corresponde iniciar tratamiento empírico ambulatorio en ese mismo momento.",
+      pregunta: "¿Qué esquema empírico corresponde indicar?",
+      opciones: [
+        "Ciprofloxacino 500 mg cada 12 horas por 3 días.",
+        "Fosfomicina oral en dosis única.",
+        "Nitrofurantoína 100 mg cada 8 horas por 3 a 5 días.",
+        "Cefradina 500 mg cada 6 horas por 7 días."
+      ],
+      correcta: 2,
+      explica: "En mujeres adultas con ITU baja no complicada y sin comorbilidades, el esquema empírico es nitrofurantoína 100 mg cada 8 horas por 3 a 5 días. Es también el antimicrobiano con mejor susceptibilidad reportada para E. coli comunitaria en los estudios nacionales citados (96 a 98%).",
+      corrige: "No deben utilizarse quinolonas para el tratamiento empírico de la cistitis por los niveles actuales de resistencia de E. coli a ciprofloxacino en Chile. La fosfomicina oral no se usa de forma empírica: está reservada para ITU por agentes resistentes a otros antimicrobianos y su consumo requiere vigilancia y auditoría. La cefradina 500 mg cada 6 horas corresponde al esquema de embarazadas. La conducta recomendada era nitrofurantoína 100 mg cada 8 horas por 3 a 5 días.",
+      ref: "Tratamiento de la infección urinaria en adultos → ITU baja · Alternativas terapéuticas"
+    },
+    {
+      tipo: "Verdadero o falso",
+      etapa: "Etapa 3 · Ocho meses después, control prenatal",
+      caso: "La misma paciente cursa ahora un embarazo de 14 semanas. En un control se recupera un urocultivo positivo para E. coli. Está completamente asintomática y la orina completa no muestra marcadores inflamatorios.",
+      pregunta: "Afirmación: «Como se trata de una bacteriuria asintomática y no corresponde a una infección propiamente tal, no debe indicarse tratamiento antibiótico».",
+      opciones: [
+        "Verdadero",
+        "Falso"
+      ],
+      correcta: 1,
+      explica: "La afirmación es falsa. Las embarazadas son el único grupo poblacional en que está recomendado tratar la bacteriuria asintomática, porque se asocia a mayor progresión a pielonefritis, parto prematuro y bajo peso al nacer. La primera línea es cefradina 500 mg cada 6 horas por 7 días y, si no está disponible, nitrofurantoína 100 mg cada 8 horas por 7 días. Se realiza urocultivo de control a los 2 a 3 días de terminado el antibiótico.",
+      corrige: "La regla general de no tratar la bacteriuria asintomática tiene una excepción explícita: el embarazo. La conducta recomendada era iniciar cefradina 500 mg cada 6 horas por 7 días, ajustar según antibiograma al antibiótico de menor espectro posible y controlar con urocultivo tras finalizar el tratamiento.",
+      ref: "Tratamiento de la infección urinaria en embarazadas → Bacteriuria asintomática"
+    },
+    {
+      tipo: "Mito o verdad",
+      etapa: "Etapa 4 · Semana 20 de embarazo, servicio de urgencia",
+      caso: "La paciente consulta por fiebre de 38,6 °C, calofríos y dolor lumbar con puñopercusión positiva. Se plantea una pielonefritis aguda. Un colega propone mantener nitrofurantoína porque «alcanza concentraciones muy altas en la orina».",
+      pregunta: "La nitrofurantoína es una buena alternativa para tratar esta pielonefritis. ¿Mito o verdad?",
+      opciones: [
+        "Verdad",
+        "Mito"
+      ],
+      correcta: 1,
+      explica: "Es un mito. La nitrofurantoína no se usa en ITU alta porque no tiene buena llegada al parénquima renal, que es justamente el tejido comprometido en la pielonefritis. En el embarazo, la pielonefritis se trata de forma ambulatoria con cefradina 500 mg cada 6 horas y solo en pacientes muy seleccionadas con menos de 24 semanas de gestación; la amikacina está contraindicada en el embarazo.",
+      corrige: "La concentración urinaria no basta: en la pielonefritis el antimicrobiano debe alcanzar el parénquima renal, y la nitrofurantoína no lo logra. La conducta recomendada era cefradina 500 mg cada 6 horas, reservada a pacientes muy seleccionadas de menos de 24 semanas; en el resto corresponde derivar. Además, siempre debe tomarse urocultivo con antibiograma e iniciar el tratamiento de forma empírica.",
+      ref: "Tratamiento de la infección urinaria en embarazadas → ITU alta · Pediatría, ITU alta (penetración renal) · Alertas de seguridad"
+    },
+    {
+      tipo: "Criterio de derivación",
+      etapa: "Etapa 5 · Cinco meses después, urgencia pediátrica",
+      caso: "El hijo de la paciente, un lactante de 6 semanas de vida, es llevado por fiebre de 38,5 °C sin foco evidente, irritabilidad y rechazo alimentario de 12 horas. El examen de orina resulta alterado y se plantea una infección urinaria.",
+      pregunta: "¿Cuál es la conducta que corresponde en este lactante?",
+      opciones: [
+        "Iniciar nitrofurantoína 5 a 7 mg/kg/día en 4 dosis y controlar en 48 horas.",
+        "Iniciar cefadroxilo oral 30 a 50 mg/kg/día y mantener manejo ambulatorio mientras llega el urocultivo.",
+        "Tomar examen de orina y urocultivo, hospitalizar e iniciar antibióticos parenterales.",
+        "Observar 24 horas y repetir el examen de orina antes de decidir el tratamiento."
+      ],
+      correcta: 2,
+      explica: "Toda ITU en un menor de 3 meses se considera ITU alta. Los lactantes menores de 3 meses siempre deben hospitalizarse e iniciar tratamiento con antibióticos parenterales. Además, frente a sospecha de ITU en pediatría siempre debe tomarse un examen de orina que confirme la infección y el urocultivo correspondiente.",
+      corrige: "La nitrofurantoína está contraindicada bajo los 3 meses de edad y, aunque no lo estuviera, no se usa en ITU alta porque no llega bien al parénquima renal. El manejo ambulatorio con cefadroxilo se reserva para mayores de 3 meses sin sepsis y con buena tolerancia oral. Observar y esperar tampoco corresponde: en pielonefritis el tratamiento debe iniciarse dentro de las primeras 48 horas para minimizar el riesgo de daño renal. La conducta recomendada era hospitalizar e iniciar antibióticos parenterales.",
+      ref: "Tratamiento de la infección urinaria en pediatría → ITU alta · Criterios de derivación · Alertas de seguridad"
+    }
+  ];
+
+  /* ------------------------------------------ tarjetas informativas finales
+     Cifras entregadas por la institución solicitante. No provienen del
+     protocolo de infecciones comunitarias: deben acompañarse de la cita
+     institucional correspondiente antes de su difusión oficial.          */
+  var AMR = [
+    {
+      n: "+1 millón",
+      t: "La resistencia antimicrobiana ya causa más de 1 millón de muertes directas al año."
+    },
+    {
+      n: "39,1 millones",
+      t: "Entre 2025 y 2050, la resistencia antimicrobiana podría causar 39,1 millones de muertes."
+    },
+    {
+      n: "Tres defensas",
+      t: "Las bacterias resistentes pueden destruir antibióticos, expulsarlos o impedir su entrada.",
+      x: "Una elección inadecuada favorece nuevos mecanismos de resistencia."
+    },
+    {
+      n: "Más del 70%",
+      t: "Más del 70% de los antibióticos se prescribe en Atención Primaria.",
+      x: "La APS es la primera línea para evitar el uso innecesario y frenar la resistencia."
+    },
+    {
+      n: "8,2%",
+      t: "Los programas PROA en APS pueden reducir las prescripciones de antibióticos hasta un 8,2%.",
+      x: "Prescribir mejor protege al paciente, a la comunidad y a los antibióticos del futuro."
+    },
+    {
+      n: "1 de 6",
+      t: "Escherichia coli es una de las seis bacterias que más muertes causan por resistencia antimicrobiana y una de las más frecuentes en infecciones tratadas en APS."
+    }
+  ];
+  /* ------------------------------------------------------ contenido dashboard */
+  var SECCIONES = [
+    {
+      n: "01", t: "Resumen del protocolo",
+      src: "Orientación técnica · Infección urinaria",
+      html:
+        '<p class="lead">La infección del tracto urinario es una de las infecciones bacterianas más frecuentes, tanto en pediatría como en población adulta. El agente causal más relevante es <i>Escherichia coli</i>, especialmente a nivel comunitario, y muchas de estas infecciones requieren tratamiento empírico en atención primaria y en servicios de urgencia.</p>' +
+        '<div class="grid2">' +
+        '<div class="tile"><span class="tag">Agente principal</span><h4><i>Escherichia coli</i></h4><p>Bacilo gramnegativo. Es el agente más relevante de la ITU comunitaria.</p></div>' +
+        '<div class="tile"><span class="tag">Frecuencia</span><h4>50 a 70% de las mujeres</h4><p>Tendrá al menos una infección urinaria en su vida. La prevalencia comunitaria real es difícil de conocer.</p></div>' +
+        '<div class="tile"><span class="tag">Extremos de edad</span><h4>Recién nacidos y mayores de 60</h4><p>En recién nacidos es mayor en hombres por malformaciones genitourinarias; sobre los 60 años aumenta en hombres por hiperplasia prostática.</p></div>' +
+        '<div class="tile"><span class="tag">Duración</span><h4>Tendencia a acortar</h4><p>La duración ideal sigue siendo controvertida. Las recomendaciones se basan en revisión de estudios internacionales y práctica clínica nacional.</p></div>' +
+        '</div>' +
+        '<h3>Espectro clínico</h3>' +
+        '<p>La presentación va desde el hallazgo de bacterias en la orina sin síntomas (bacteriuria asintomática) hasta la pielonefritis, que es la menos frecuente pero la de mayor gravedad.</p>' +
+        '<div class="note">La resistencia a los antimicrobianos varía ampliamente entre países y probablemente entre territorios de un mismo país. Las recomendaciones construidas con perfiles de resistencia internacionales deben tomarse con cautela: lo ideal es mantener vigilancia local de la resistencia de <i>E. coli</i> en el contexto de los Programas de Optimización del uso de Antimicrobianos (PROA).</div>'
+    },
+    {
+      n: "02", t: "Población objetivo",
+      src: "Pediatría · Adultos · Embarazadas",
+      html:
+        '<p>El protocolo cubre el manejo ambulatorio de la ITU en tres grandes grupos, con reglas distintas para cada uno.</p>' +
+        '<div class="grid2">' +
+        '<div class="tile"><span class="tag">Grupo 1</span><h4>Niños, niñas y adolescentes</h4><p>Manejo ambulatorio desde los 3 meses. Bajo esa edad, toda ITU se considera ITU alta y requiere hospitalización con antibióticos parenterales.</p></div>' +
+        '<div class="tile"><span class="tag">Grupo 2</span><h4>Adultos</h4><p>Se separa a las mujeres sin comorbilidades del resto: hombres y mujeres con comorbilidades tienen indicación de urocultivo y tratamientos más prolongados.</p></div>' +
+        '<div class="tile"><span class="tag">Grupo 3</span><h4>Embarazadas</h4><p>Único grupo poblacional en que está recomendado tratar la bacteriuria asintomática.</p></div>' +
+        '</div>' +
+        '<div class="warn"><b>Fuera de manejo ambulatorio:</b> lactantes menores de 3 meses, pacientes con sepsis y pacientes sin tolerancia oral que no puedan reconvertirse a vía oral.</div>'
+    },
+    {
+      n: "03", t: "Criterios diagnósticos",
+      src: "Confirmación y estudio microbiológico",
+      html:
+        '<h3>Cuándo el diagnóstico es clínico</h3>' +
+        '<p>En <b>mujeres adultas sin comorbilidades</b>, la cistitis aguda puede diagnosticarse por la sintomatología y no requiere exámenes complementarios.</p>' +
+        '<h3>Cuándo se debe tomar urocultivo con antibiograma</h3>' +
+        '<ul>' +
+        '<li>Siempre en <b>pediatría</b>: frente a sospecha de ITU debe tomarse un examen de orina que confirme la infección y el urocultivo correspondiente para ajustar el tratamiento empírico inicial.</li>' +
+        '<li>Siempre en <b>pielonefritis aguda</b>, aunque el tratamiento se inicie de forma empírica.</li>' +
+        '<li>En <b>hombres</b>, <b>mujeres embarazadas</b>, antecedentes de alteraciones anátomo-funcionales de la vía urinaria, diabetes mellitus descompensada, inmunodepresión, insuficiencia renal o síntomas atípicos.</li>' +
+        '<li>En embarazadas tratadas por bacteriuria asintomática: además <b>urocultivo de control</b> a los 2 a 3 días de terminado el antibiótico.</li>' +
+        '</ul>' +
+        '<h3>Definición de bacteriuria asintomática</h3>' +
+        '<p>Urocultivo positivo con <b>ausencia de marcadores inflamatorios</b> en el examen de orina completa, en un paciente <b>sin sintomatología</b>. Habitualmente es un hallazgo de laboratorio en exámenes tomados por seguimiento.</p>' +
+        '<div class="warn"><span class="pend">Pendiente de definición</span> El documento no especifica los puntos de corte de unidades formadoras de colonias por mililitro ni los criterios de laboratorio para considerar positivo un urocultivo. Debe definirse con el laboratorio local.</div>'
+    },
+    {
+      n: "04", t: "Clasificación de los cuadros clínicos",
+      src: "Tres cuadros, tres conductas",
+      html:
+        '<table><thead><tr><th>Cuadro</th><th>Definición</th><th>Compromiso sistémico</th><th>Conducta</th></tr></thead><tbody>' +
+        '<tr><td><b>Bacteriuria asintomática</b></td><td>Urocultivo positivo sin marcadores inflamatorios en orina completa y sin síntomas.</td><td>No</td><td>No requiere tratamiento, <b>salvo en embarazadas</b>.</td></tr>' +
+        '<tr><td><b>Cistitis aguda (ITU baja)</b></td><td>Infección de la vía urinaria baja con síntomas de irritación vesical.</td><td>No</td><td>Presentación más frecuente. Tratamiento oral ambulatorio.</td></tr>' +
+        '<tr><td><b>Pielonefritis aguda (ITU alta)</b></td><td>Infección difusa de la pelvis y el parénquima renal.</td><td>Sí, con fiebre</td><td>Menos frecuente, la de mayor gravedad. Potencial de evolucionar a sepsis.</td></tr>' +
+        '</tbody></table>' +
+        '<div class="note">No corresponde tratar la bacteriuria asintomática fuera del embarazo: no es una infección propiamente tal. En embarazadas, en cambio, se asocia a mayor progresión a pielonefritis, parto prematuro y bajo peso al nacer.</div>' +
+        '<div class="warn">Toda ITU en un lactante <b>menor de 3 meses</b> se considera ITU alta, independientemente de la presentación.</div>'
+    },
+    {
+      n: "05", t: "Tratamiento antimicrobiano recomendado",
+      src: "Esquemas empíricos por población",
+      html:
+        '<h3>Pediatría, mayores de 3 meses</h3>' +
+        '<table><thead><tr><th>Cuadro</th><th>Esquema</th></tr></thead><tbody>' +
+        '<tr><td><b>ITU baja</b> (síntomas habitualmente obtenibles sobre los 24 meses)</td><td>Nitrofurantoína 5 a 7 mg/kg/día en 4 dosis diarias por 3 a 4 días.<br>Alternativa: cefadroxilo 30 a 50 mg/kg/día cada 12 h vía oral.</td></tr>' +
+        '<tr><td><b>ITU alta</b></td><td>Cefadroxilo 30 a 50 mg/kg/día dividido en 2 dosis. Ajustar según antibiograma y completar 7 a 10 días.<br>Alternativa en menores de 2 años: amikacina 15 mg/kg/día cada 24 h.</td></tr>' +
+        '</tbody></table>' +
+        '<h3>Adultos</h3>' +
+        '<table><thead><tr><th>Grupo</th><th>Esquema</th></tr></thead><tbody>' +
+        '<tr><td><b>ITU baja</b> · mujeres sin comorbilidades</td><td>Nitrofurantoína 100 mg cada 8 horas por 3 a 5 días.</td></tr>' +
+        '<tr><td><b>ITU baja</b> · hombres y mujeres con comorbilidades</td><td>Nitrofurantoína 100 mg cada 8 horas por 7 días.</td></tr>' +
+        '<tr><td><b>ITU alta</b></td><td>Amikacina EV 15 mg/kg/día. Ambulatoria cuando el paciente puede acudir al centro de salud para su administración sin necesidad de hospitalizarse. Se mantiene 7 días si el perfil de susceptibilidad lo permite.</td></tr>' +
+        '</tbody></table>' +
+        '<h3>Embarazadas</h3>' +
+        '<table><thead><tr><th>Cuadro</th><th>Esquema</th></tr></thead><tbody>' +
+        '<tr><td><b>Bacteriuria asintomática</b></td><td>Cefradina 500 mg cada 6 horas por 7 días. Si no está disponible: nitrofurantoína 100 mg cada 8 horas por 7 días.</td></tr>' +
+        '<tr><td><b>ITU baja</b></td><td>Cefradina 500 mg cada 6 horas por 10 días. Si no está disponible: nitrofurantoína 100 mg cada 8 horas por 10 días.</td></tr>' +
+        '<tr><td><b>ITU alta</b></td><td>Cefradina 500 mg cada 6 horas, solo en pacientes muy seleccionadas y con menos de 24 semanas de embarazo.</td></tr>' +
+        '</tbody></table>' +
+        '<div class="warn"><span class="pend">Discrepancia por resolver</span> Para la bacteriuria asintomática, el texto del documento indica 7 días y su tabla resumen consigna «7 a 10 días». Debe definirse institucionalmente cuál se adopta.</div>' +
+        '<div class="note">En todos los casos, una vez recuperado el urocultivo y el antibiograma, se ajusta el tratamiento utilizando el <b>antibiótico de menor espectro posible</b>.</div>'
+    },
+    {
+      n: "06", t: "Alternativas terapéuticas",
+      src: "Segundas líneas y ajustes",
+      html:
+        '<div class="grid2">' +
+        '<div class="tile"><span class="tag">Pediatría, ITU baja</span><h4>Cefadroxilo</h4><p>30 a 50 mg/kg/día cada 12 h vía oral, como alternativa empírica previa al antibiograma.</p></div>' +
+        '<div class="tile"><span class="tag">Pediatría, menores de 2 años</span><h4>Amikacina</h4><p>15 mg/kg/día cada 24 h, como estrategia ante el riesgo de que el cefadroxilo tenga resistencia mayor al 10 a 15%.</p></div>' +
+        '<div class="tile"><span class="tag">Embarazo</span><h4>Nitrofurantoína</h4><p>Alternativa cuando no hay cefradina disponible, con la restricción del embarazo de término.</p></div>' +
+        '<div class="tile"><span class="tag">Mala tolerancia oral</span><h4>Inicio parenteral</h4><p>En pacientes con buen estado general pero mala tolerancia oral puede iniciarse tratamiento parenteral en la urgencia y reconvertir a oral cuando sea posible.</p></div>' +
+        '</div>' +
+        '<h3>Antimicrobianos que no se usan de forma empírica</h3>' +
+        '<div class="stop"><b>Fluoroquinolonas.</b> No deberían utilizarse para el tratamiento empírico de la cistitis por los niveles actuales de resistencia de <i>E. coli</i> a ciprofloxacino en Chile. En los casos con urocultivo, se trata además de evitar su uso para prevenir el desarrollo de mayor resistencia.</div>' +
+        '<div class="stop"><b>Fosfomicina oral.</b> No debe utilizarse de forma empírica: está reservada para el tratamiento de ITU por agentes resistentes a otros antimicrobianos. Su consumo requiere ser vigilado y auditado.</div>' +
+        '<div class="note">En ITU alta, el ajuste debe hacerse con el antibiótico de menor espectro <b>y de penetración adecuada al parénquima renal</b>. La nitrofurantoína no se usa en este escenario porque no tiene buena llegada al parénquima renal.</div>'
+    },
+    {
+      n: "07", t: "Duración del tratamiento",
+      src: "Cuadro comparativo",
+      html:
+        '<table><thead><tr><th>Población</th><th>Cuadro</th><th>Duración</th></tr></thead><tbody>' +
+        '<tr><td>Pediatría &gt; 3 meses</td><td>ITU baja</td><td>3 a 4 días (nitrofurantoína)</td></tr>' +
+        '<tr><td>Pediatría &gt; 3 meses</td><td>ITU alta</td><td>7 a 10 días, ajustando según antibiograma</td></tr>' +
+        '<tr><td>Mujeres sin comorbilidades</td><td>ITU baja</td><td>3 a 5 días</td></tr>' +
+        '<tr><td>Hombres y mujeres con comorbilidades</td><td>ITU baja</td><td>7 días</td></tr>' +
+        '<tr><td>Adultos</td><td>ITU alta</td><td>7 días con amikacina, si el perfil de susceptibilidad lo permite</td></tr>' +
+        '<tr><td>Embarazadas</td><td>Bacteriuria asintomática</td><td>7 días</td></tr>' +
+        '<tr><td>Embarazadas</td><td>ITU baja</td><td>10 días</td></tr>' +
+        '<tr><td>Embarazadas</td><td>ITU alta</td><td><span class="pend">Pendiente de definición</span> el documento indica el esquema pero no la duración</td></tr>' +
+        '</tbody></table>' +
+        '<div class="note">La duración ideal de los tratamientos antibióticos para ITU continúa siendo controvertida, aunque la tendencia es a acortar los tratamientos cuando es posible.</div>'
+    },
+    {
+      n: "08", t: "Criterios de derivación",
+      src: "Cuándo el manejo deja de ser ambulatorio",
+      html:
+        '<div class="algo">' +
+        '<div class="algo-step"><div class="algo-dot"><span></span><i></i></div><div class="algo-node"><b>Hospitalización siempre</b>Lactantes menores de 3 meses: deben hospitalizarse e iniciar tratamiento con antibióticos parenterales. Toda ITU en este grupo se considera ITU alta.</div></div>' +
+        '<div class="algo-step"><div class="algo-dot"><span></span><i></i></div><div class="algo-node"><b>Pediatría, ITU alta</b>El tratamiento oral es igual de efectivo y menos invasivo que el endovenoso, por lo que debe preferirse en mayores de 3 meses <b>sin sepsis y con buena tolerancia oral</b>. Con sepsis o sin tolerancia oral, el manejo ambulatorio oral no aplica.</div></div>' +
+        '<div class="algo-step"><div class="algo-dot"><span></span><i></i></div><div class="algo-node"><b>Ventana de tiempo</b>En pielonefritis aguda el tratamiento debe iniciarse precozmente, dentro de las primeras 48 horas, para minimizar el riesgo de daño renal. En menores de 2 años el retraso aumenta el riesgo de cicatriz renal.</div></div>' +
+        '<div class="algo-step"><div class="algo-dot"><span></span><i></i></div><div class="algo-node"><b>Adultos, ITU alta ambulatoria</b>Solo si el paciente puede acudir al centro de salud para la administración de amikacina EV sin necesidad de hospitalizarse.</div></div>' +
+        '<div class="algo-step"><div class="algo-dot"><span></span><i></i></div><div class="algo-node"><b>Embarazo, ITU alta</b>El tratamiento ambulatorio con cefradina solo es aplicable en pacientes muy seleccionadas y con menos de 24 semanas de embarazo. El resto requiere derivación.</div></div>' +
+        '</div>' +
+        '<div class="warn"><span class="pend">Pendiente de definición</span> El documento no entrega criterios operacionales de sepsis ni una lista de banderas rojas para derivación inmediata. Debe complementarse con la norma local.</div>'
+    },
+    {
+      n: "09", t: "Situaciones especiales",
+      src: "Grupos con reglas propias",
+      html:
+        '<div class="grid2">' +
+        '<div class="tile"><span class="tag">Embarazo</span><h4>Bacteriuria asintomática</h4><p>Único grupo con indicación de tratamiento: se asocia a mayor progresión a pielonefritis, parto prematuro y bajo peso al nacer.</p></div>' +
+        '<div class="tile"><span class="tag">Embarazo de término</span><h4>Nitrofurantoína restringida</h4><p>Tiene potencial de desarrollar anemia hemolítica. Aunque el riesgo es pequeño, su uso en esta etapa debe restringirse.</p></div>' +
+        '<div class="tile"><span class="tag">Menores de 2 años</span><h4>Riesgo de cicatriz renal</h4><p>El retraso en iniciar terapia adecuada aumenta el riesgo. Ante resistencia esperable a cefadroxilo sobre 10 a 15%, se puede usar amikacina cada 24 h en espera del antibiograma.</p></div>' +
+        '<div class="tile"><span class="tag">Menores de 3 meses</span><h4>Nitrofurantoína contraindicada</h4><p>Solo puede utilizarse desde los 3 meses. Además, la ITU en este grupo siempre se maneja hospitalizada.</p></div>' +
+        '<div class="tile"><span class="tag">Falla renal</span><h4>Amikacina</h4><p>No debe utilizarse con clearance de creatinina menor a 50 ml/min. El documento precisa que, con dosis menores a 4 mg/kg/día y por 10 días o menos, su administración con creatinina bajo 1,4 mg/dl no está contraindicada, pero no se considera primera línea.</p></div>' +
+        '<div class="tile"><span class="tag">Hombres</span><h4>Siempre con urocultivo</h4><p>Requieren estudio microbiológico y tratamiento de 7 días. Sobre los 60 años la prevalencia aumenta por hiperplasia prostática.</p></div>' +
+        '</div>'
+    },
+    {
+      n: "10", t: "Alertas de seguridad",
+      src: "Contraindicaciones y restricciones explícitas",
+      html:
+        '<div class="stop"><b>Nitrofurantoína en pielonefritis.</b> No se usa en ITU alta porque no tiene buena llegada al parénquima renal.</div>' +
+        '<div class="stop"><b>Nitrofurantoína en menores de 3 meses.</b> Contraindicada. Puede utilizarse desde los 3 meses de edad.</div>' +
+        '<div class="stop"><b>Nitrofurantoína en el embarazo de término.</b> Potencial de anemia hemolítica; su uso en esta etapa debe restringirse.</div>' +
+        '<div class="stop"><b>Amikacina.</b> No debe utilizarse en pacientes con alergia a estos fármacos, embarazo o falla renal con clearance de creatinina menor a 50 ml/min.</div>' +
+        '<div class="warn"><b>Ciprofloxacino y quinolonas.</b> No deben usarse como tratamiento empírico de la cistitis por los niveles actuales de resistencia de <i>E. coli</i> en Chile.</div>' +
+        '<div class="warn"><b>Fosfomicina oral.</b> Reservada para agentes resistentes a otros antimicrobianos. Consumo vigilado y auditado.</div>'
+    },
+    {
+      n: "11", t: "Errores frecuentes",
+      src: "Desviaciones habituales del protocolo",
+      html:
+        '<div class="grid2">' +
+        '<div class="tile"><span class="tag">Error 01</span><h4>Tratar toda bacteriuria asintomática</h4><p>No corresponde a una infección propiamente tal y no requiere tratamiento, salvo en embarazadas.</p></div>' +
+        '<div class="tile"><span class="tag">Error 02</span><h4>Usar ciprofloxacino como empírico</h4><p>Los niveles de resistencia de <i>E. coli</i> a ciprofloxacino en Chile lo desaconsejan para la cistitis.</p></div>' +
+        '<div class="tile"><span class="tag">Error 03</span><h4>Usar nitrofurantoína en ITU alta</h4><p>No alcanza concentraciones adecuadas en el parénquima renal.</p></div>' +
+        '<div class="tile"><span class="tag">Error 04</span><h4>Indicar fosfomicina de entrada</h4><p>Está reservada para agentes resistentes y su uso debe ser vigilado y auditado.</p></div>' +
+        '<div class="tile"><span class="tag">Error 05</span><h4>No ajustar tras el antibiograma</h4><p>Recuperado el resultado, corresponde cambiar al antibiótico de menor espectro posible.</p></div>' +
+        '<div class="tile"><span class="tag">Error 06</span><h4>Pedir exámenes que no cambian la conducta</h4><p>En mujeres adultas sin comorbilidades, la cistitis aguda se diagnostica clínicamente.</p></div>' +
+        '<div class="tile"><span class="tag">Error 07</span><h4>Omitir el urocultivo cuando sí corresponde</h4><p>Hombres, embarazadas, alteraciones anátomo-funcionales, diabetes descompensada, inmunodepresión, insuficiencia renal, síntomas atípicos y toda pielonefritis.</p></div>' +
+        '<div class="tile"><span class="tag">Error 08</span><h4>Retrasar el inicio en pielonefritis</h4><p>Debe iniciarse dentro de las primeras 48 horas para minimizar el daño renal.</p></div>' +
+        '</div>'
+    },
+    {
+      n: "12", t: "Susceptibilidad local y PROA",
+      src: "Datos nacionales citados en el documento",
+      html:
+        '<h3>Región Metropolitana, muestras de orina, 2007</h3>' +
+        '<table><thead><tr><th>Antimicrobiano</th><th>Susceptibilidad de <i>E. coli</i></th></tr></thead><tbody>' +
+        '<tr><td>Amikacina</td><td><b>99%</b></td></tr>' +
+        '<tr><td>Nitrofurantoína</td><td><b>98%</b></td></tr>' +
+        '<tr><td>Ceftriaxona</td><td><b>97%</b></td></tr>' +
+        '<tr><td>Gentamicina</td><td><b>96%</b></td></tr>' +
+        '<tr><td>Ciprofloxacino</td><td><b>85%</b></td></tr>' +
+        '<tr><td>Cefradina / cefadroxilo</td><td><b>79%</b></td></tr>' +
+        '<tr><td>Cotrimoxazol</td><td><b>73%</b></td></tr>' +
+        '</tbody></table>' +
+        '<h3>Laboratorios de la Universidad Católica, diez años después</h3>' +
+        '<table><thead><tr><th>Antimicrobiano</th><th>Susceptibilidad de <i>E. coli</i></th></tr></thead><tbody>' +
+        '<tr><td>Nitrofurantoína</td><td><b>96%</b></td></tr>' +
+        '<tr><td>Cefotaxima</td><td><b>92%</b></td></tr>' +
+        '<tr><td>Cotrimoxazol</td><td><b>86%</b></td></tr>' +
+        '<tr><td>Cefuroximo</td><td><b>86%</b></td></tr>' +
+        '<tr><td>Ciprofloxacino</td><td><b>71%</b></td></tr>' +
+        '<tr><td>Cefalotina</td><td><b>42%</b></td></tr>' +
+        '</tbody></table>' +
+        '<div class="note">La cefalotina predice la susceptibilidad a cefadroxilo, aunque subestimada. Ese porcentaje no aplica en pediatría y fue descrito antes de que se corrigieran los criterios de laboratorio para susceptibilidad a cefadroxilo en vías urinarias: estudios más recientes muestran susceptibilidad a cefadroxilo de <b>84%</b> para <i>E. coli</i> uropatógena comunitaria.</div>' +
+        '<h3>Umbral para tratamiento empírico</h3>' +
+        '<p>Es aceptable usar un tratamiento empírico cuando la resistencia local es <b>menor al 10 a 15%</b>. Existe gran heterogeneidad en la realización de test de susceptibilidad entre centros, por lo que es indispensable conocer los datos locales.</p>' +
+        '<div class="warn"><span class="pend">Pendiente de definición</span> Los datos de susceptibilidad de la red local del participante y el informe microbiológico institucional no forman parte de este documento y deben incorporarse para calibrar las recomendaciones empíricas.</div>'
+    },
+    {
+      n: "13", t: "Mecanismos de resistencia",
+      src: "Microbiología general de E. coli",
+      html:
+        '<div class="warn"><span class="pend">Fuera del protocolo</span> La orientación técnica describe porcentajes de susceptibilidad, pero <b>no describe mecanismos moleculares de resistencia</b>. Lo que sigue corresponde a microbiología general de <i>E. coli</i> y se usa en esta plataforma con fines de representación visual. No debe leerse como recomendación del protocolo.</div>' +
+        '<h3>Identidad del microorganismo</h3>' +
+        '<p><i>Escherichia coli</i> es un bacilo <b>gramnegativo</b>, anaerobio facultativo, de la familia Enterobacteriaceae. En la tinción de Gram se observa rosado por su delgada capa de peptidoglicano y su membrana externa. Las cepas uropatógenas expresan fimbrias que median la adherencia al urotelio.</p>' +
+        '<h3>Mecanismos representados en el desafío</h3>' +
+        '<div class="grid2">' +
+        MECH.map(function (m, i) {
+          return '<div class="tile"><span class="tag">Mecanismo 0' + (i + 1) + '</span><h4>' + m.corto + '</h4><p>' + m.largo + '</p></div>';
+        }).join("") +
+        '</div>' +
+        '<div class="note">Relación con el protocolo: la nitrofurantoína mantiene susceptibilidades de 96 a 98% en los estudios citados, lo que es coherente con que estos mecanismos afecten sobre todo a betalactámicos y fluoroquinolonas. Ese es el fundamento práctico de reservar quinolonas y fosfomicina y de vigilar la resistencia localmente.</div>'
+    },
+    {
+      n: "14", t: "Por qué importa cada receta",
+      src: "Resistencia antimicrobiana · Datos externos al protocolo",
+      html:
+        '<div class="warn"><span class="pend">Fuera del protocolo</span> Las cifras de esta sección <b>no provienen</b> de la orientación técnica sobre infecciones comunitarias. Fueron entregadas para esta actividad y deben acompañarse de su cita institucional antes de difundirse en material oficial.</div>' +
+        '<p class="lead">Por qué una decisión de cistitis en un box de atención primaria tiene consecuencias que exceden a la paciente: cada indicación innecesaria o de espectro mayor al necesario ejerce presión de selección sobre la flora de toda la comunidad.</p>' +
+        '<div class="grid2">' +
+        AMR.map(function (a, i) {
+          return '<div class="tile"><span class="tag">Dato 0' + (i + 1) + '</span><h4>' + a.n + '</h4><p>' + a.t +
+            (a.x ? '<br><br><b style="color:#D8ECF1">' + a.x + '</b>' : '') + '</p></div>';
+        }).join("") +
+        '</div>' +
+        '<h3>Qué significa una superbacteria</h3>' +
+        '<p>El término no es una categoría de laboratorio. Se usa para describir cepas que acumulan varios mecanismos de resistencia a la vez y quedan sin alternativas terapéuticas útiles. En el antibiograma se traduce en algo muy simple de leer: <b>ningún halo de inhibición</b>.</p>' +
+        '<div class="note">La contención depende de decisiones cotidianas: no tratar la bacteriuria asintomática fuera del embarazo, evitar quinolonas empíricas en cistitis, reservar la fosfomicina, ajustar al antibiótico de menor espectro tras el antibiograma y sostener la vigilancia local en el marco de los PROA.</div>'
+    }
+  ];
+  /* ==================================================================
+     MOTOR VISUAL — animaciones, escenario y estados del laboratorio
+     ================================================================== */
+  var FX = { off: false };
+  var FX_TAG = ["DX", "NIT", "CFR", "CFR", "EV"];   // rótulo del disco por etapa
+  var NARRA = [
+    "Nueva muestra clínica recibida",
+    "Analizando patrón de susceptibilidad",
+    "Se detecta evolución del caso",
+    "Actualizando sistema de vigilancia",
+    "Alerta: nuevo aislamiento microbiológico"
+  ];
+  var MODO_DEFENSA = ["fragment", "shatter", "eject", "bounce", "absorb"];
+  var AGAR = ["#17624E", "#4A4118", "#553114", "#5A1A20", "#66121A"];
+
+  function announce(t) { var l = el("live"); if (l) l.textContent = t; }
+  function fxLayer() { return el("fxLayer"); }
+
+  function estadoIdx() {
+    var n = S.mecanismos.length;
+    return n <= 1 ? 0 : n === 2 ? 1 : n === 3 ? 2 : n === 4 ? 3 : 4;
+  }
+  function nivelRiesgo() {
+    var n = S.mecanismos.length;
+    if (n <= 1) return { i: 0, txt: "Controlado", lab: "Contención estable" };
+    if (n === 2) return { i: 1, txt: "En alerta", lab: "Alerta microbiológica" };
+    if (n === 3) return { i: 2, txt: "Resistencia crítica", lab: "Falla de contención" };
+    if (n === 4) return { i: 3, txt: "Resistencia crítica", lab: "Resistencia crítica" };
+    return { i: 4, txt: "Desastre microbiológico", lab: "Desastre microbiológico" };
+  }
+  function aplicarEstado() { document.body.setAttribute("data-state", String(estadoIdx())); }
+  function cargaBact() { return Math.round(100 * Math.pow(1.85, S.mecanismos.length)); }
+
+  /* ---------------------------------------------- partículas de ambiente */
+  function buildMotes() {
+    var c = el("motes"); if (!c) return;
+    var h = "";
+    for (var i = 0; i < 16; i++) {
+      h += '<span class="mote" style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' +
+        (60 + Math.random() * 45).toFixed(1) + '%;animation-duration:' + (14 + Math.random() * 16).toFixed(1) +
+        's;animation-delay:-' + (Math.random() * 20).toFixed(1) + 's"></span>';
+    }
+    c.innerHTML = h;
+  }
+
+  /* ------------------------------------------------ placa de la bienvenida */
+  function dishSVG() {
+    var colonias = "", seed = 7;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (var i = 0; i < 52; i++) {
+      var a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 118;
+      var cx = 160 + Math.cos(a) * rr, cy = 160 + Math.sin(a) * rr, r = 2 + rnd() * 5;
+      colonias += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) +
+        '" fill="#E0709B" opacity="' + (0.22 + rnd() * 0.45).toFixed(2) + '">' +
+        '<animate attributeName="r" values="' + r.toFixed(1) + ';' + (r * 1.35).toFixed(1) + ';' + r.toFixed(1) +
+        '" dur="' + (5 + rnd() * 7).toFixed(1) + 's" repeatCount="indefinite"/></circle>';
+    }
+    var discos = [
+      { k: "NIT", x: 105, y: 112, r: 44 }, { k: "CFR", x: 216, y: 128, r: 27 },
+      { k: "CIP", x: 128, y: 222, r: 18 }, { k: "AMK", x: 224, y: 219, r: 46 }
+    ], dh = "";
+    discos.forEach(function (d, i) {
+      dh += '<circle cx="' + d.x + '" cy="' + d.y + '" r="' + d.r + '" fill="#0A2E38" opacity=".62">' +
+        '<animate attributeName="r" values="' + (d.r - 3) + ';' + (d.r + 3) + ';' + (d.r - 3) +
+        '" dur="' + (6 + i) + 's" repeatCount="indefinite"/></circle>' +
+        '<circle cx="' + d.x + '" cy="' + d.y + '" r="11" fill="#EAF7F8"/>' +
+        '<text x="' + d.x + '" y="' + (d.y + 4) + '" text-anchor="middle" font-size="9" font-family="Orbitron, ui-monospace, monospace" fill="#07333F">' + d.k + '</text>';
+    });
+    return '<svg viewBox="0 0 320 320" role="img" aria-label="Placa de cultivo con antibiograma">' +
+      '<defs>' +
+      '<radialGradient id="agarG" cx="42%" cy="35%">' +
+      '<stop offset="0%" stop-color="#1C8062" stop-opacity=".55"/>' +
+      '<stop offset="70%" stop-color="#14624A" stop-opacity=".35"/>' +
+      '<stop offset="100%" stop-color="#12495B" stop-opacity=".92"/></radialGradient>' +
+      '<radialGradient id="wet" cx="34%" cy="24%">' +
+      '<stop offset="0%" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset="55%" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      '<circle cx="160" cy="160" r="150" fill="none" stroke="#1E6C80" stroke-width="8"/>' +
+      '<circle cx="160" cy="160" r="142" fill="url(#agarG)" stroke="#36E0CE" stroke-width="1" stroke-opacity=".35"/>' +
+      colonias + dh +
+      '<circle cx="160" cy="160" r="142" fill="url(#wet)"/>' +
+      '<circle cx="160" cy="160" r="142" fill="none" stroke="#36E0CE" stroke-opacity=".25" stroke-width="1">' +
+      '<animate attributeName="r" values="30;142" dur="4s" repeatCount="indefinite"/>' +
+      '<animate attributeName="stroke-opacity" values=".45;0" dur="4s" repeatCount="indefinite"/></circle>' +
+      '</svg>';
+  }
+
+  /* --------------------------------------------------------- la bacteria */
+  function bacteriaSVG() {
+    return '<svg class="main" viewBox="0 0 400 300" role="img" aria-label="Escherichia coli con sus mecanismos de resistencia">' +
+      '<defs>' +
+      '<linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#F5A8C4"/><stop offset="55%" stop-color="#E0709B"/><stop offset="100%" stop-color="#A8436C"/></linearGradient>' +
+      '<radialGradient id="bioG" cx="50%" cy="50%">' +
+      '<stop offset="0%" stop-color="#F4A62A" stop-opacity=".32"/><stop offset="100%" stop-color="#F4A62A" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      '<g id="mBio" class="mech-layer">' +
+      '<ellipse cx="200" cy="150" rx="175" ry="105" fill="url(#bioG)"/>' +
+      '<path d="M40 150 q30 -38 62 -12 q28 -34 60 -8 q30 -30 62 -6 q34 -26 60 4 q30 24 14 46 q-160 26 -258 0 z" fill="#F4A62A" opacity=".14">' +
+      '<animate attributeName="opacity" values=".1;.2;.1" dur="4s" repeatCount="indefinite"/></path>' +
+      '</g>' +
+      '<g id="bactG" transform="translate(200,150) scale(1)">' +
+      '<path d="M-84 6 q-28 14 -38 -6 q-12 -18 -30 -6" fill="none" stroke="#E0709B" stroke-width="2.2" stroke-opacity=".55" stroke-linecap="round">' +
+      '<animate attributeName="d" values="M-84 6 q-28 14 -38 -6 q-12 -18 -30 -6;M-84 6 q-28 -12 -38 6 q-12 18 -30 4;M-84 6 q-28 14 -38 -6 q-12 -18 -30 -6" dur="2.6s" repeatCount="indefinite"/></path>' +
+      '<path d="M84 -6 q28 -16 40 2 q14 18 28 8" fill="none" stroke="#E0709B" stroke-width="2.2" stroke-opacity=".55" stroke-linecap="round">' +
+      '<animate attributeName="d" values="M84 -6 q28 -16 40 2 q14 18 28 8;M84 -6 q28 14 40 -4 q14 -18 28 -6;M84 -6 q28 -16 40 2 q14 18 28 8" dur="3.1s" repeatCount="indefinite"/></path>' +
+      '<g stroke="#E0709B" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round">' +
+      '<path d="M-50 -32 l-6 -13"/><path d="M-20 -35 l-3 -14"/><path d="M12 -35 l4 -14"/><path d="M44 -32 l8 -12"/>' +
+      '<path d="M-50 32 l-6 13"/><path d="M-18 35 l-2 14"/><path d="M16 35 l4 14"/><path d="M46 31 l9 12"/>' +
+      '<animateTransform attributeName="transform" type="rotate" values="-1.5 0 0;1.5 0 0;-1.5 0 0" dur="3.4s" repeatCount="indefinite"/>' +
+      '</g>' +
+      '<rect x="-84" y="-34" width="168" height="68" rx="34" fill="url(#bodyG)" stroke="#F7C3D7" stroke-width="1.6"/>' +
+      '<rect x="-76" y="-26" width="152" height="52" rx="26" fill="none" stroke="#8E3D60" stroke-width="1" stroke-opacity=".55"/>' +
+      '<path d="M-42 4 q16 -20 34 -2 q18 18 38 -6" fill="none" stroke="#6C2545" stroke-width="3" stroke-opacity=".55" stroke-linecap="round"/>' +
+      '<g id="porins">' +
+      '<ellipse cx="-40" cy="-34" rx="7" ry="3.4" fill="#36E0CE" opacity=".9"/>' +
+      '<ellipse cx="-8" cy="-34" rx="7" ry="3.4" fill="#36E0CE" opacity=".9"/>' +
+      '<ellipse cx="26" cy="-34" rx="7" ry="3.4" fill="#36E0CE" opacity=".9"/>' +
+      '<ellipse cx="-24" cy="34" rx="7" ry="3.4" fill="#36E0CE" opacity=".9"/>' +
+      '</g>' +
+      '<g id="mBase" class="mech-layer on">' +
+      '<g fill="#FFD166" stroke="#C79A34" stroke-width="1">' +
+      '<path d="M-70 -52 a9 9 0 1 1 -0.1 0 z M-70 -52 l9 -4 l0 8 z"/>' +
+      '<path d="M-40 -58 a8 8 0 1 1 -0.1 0 z M-40 -58 l8 -3 l0 7 z"/></g>' +
+      '<text class="mlabel" x="-96" y="-70">Betalactamasa TEM-1</text></g>' +
+      '<g id="mBlee" class="mech-layer">' +
+      '<circle cx="34" cy="6" r="20" fill="none" stroke="#F4A62A" stroke-width="2.4" stroke-dasharray="5 4">' +
+      '<animateTransform attributeName="transform" type="rotate" from="0 34 6" to="360 34 6" dur="9s" repeatCount="indefinite"/></circle>' +
+      '<circle cx="34" cy="6" r="12" fill="none" stroke="#F4A62A" stroke-width="1.2" stroke-opacity=".6"/>' +
+      '<g fill="#F4A62A" stroke="#9A6A12" stroke-width="1">' +
+      '<path d="M4 -56 a9 9 0 1 1 -0.1 0 z M4 -56 l9 -4 l0 8 z"/>' +
+      '<path d="M40 -54 a9 9 0 1 1 -0.1 0 z M40 -54 l9 -4 l0 8 z"/>' +
+      '<path d="M22 -70 a8 8 0 1 1 -0.1 0 z M22 -70 l8 -3 l0 7 z"/></g>' +
+      '<text class="mlabel" x="-4" y="-86">BLEE · plásmido CTX-M</text></g>' +
+      '<g id="mEff" class="mech-layer">' +
+      '<rect x="54" y="-42" width="17" height="84" rx="7" fill="#FF4D3D" stroke="#FFB3A2" stroke-width="1.3" opacity=".92"/>' +
+      '<path d="M62 -46 l0 -26" stroke="#FF4D3D" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M62 -74 l-6 10 l12 0 z" fill="#FF4D3D">' +
+      '<animateTransform attributeName="transform" type="translate" values="0 6;0 -4;0 6" dur="1.6s" repeatCount="indefinite"/></path>' +
+      '<path d="M62 48 l0 24" stroke="#FF4D3D" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M62 76 l-6 -10 l12 0 z" fill="#FF4D3D"/>' +
+      '<text class="mlabel" x="78" y="-52">Bomba AcrAB-TolC</text></g>' +
+      '<g id="mPor" class="mech-layer">' +
+      '<g stroke="#FF4D3D" stroke-width="2.6" stroke-linecap="round">' +
+      '<path d="M-46 -40 l12 12 M-34 -40 l-12 12"/><path d="M-14 -40 l12 12 M-2 -40 l-12 12"/>' +
+      '<path d="M20 -40 l12 12 M32 -40 l-12 12"/></g>' +
+      '<text class="mlabel" x="-52" y="-56" text-anchor="end">Pérdida de porinas</text></g>' +
+      '<g id="mConj" class="mech-layer">' +
+      '<path d="M-16 36 q-10 16 0 26" fill="none" stroke="#F4A62A" stroke-width="2.4" stroke-dasharray="4 3"/>' +
+      '<rect x="-48" y="62" width="64" height="26" rx="13" fill="#A8436C" stroke="#F7C3D7" stroke-width="1.2" opacity=".92"/>' +
+      '<circle cx="-16" cy="75" r="7" fill="none" stroke="#F4A62A" stroke-width="1.8" stroke-dasharray="3 3">' +
+      '<animate attributeName="r" values="4;8;4" dur="2.2s" repeatCount="indefinite"/></circle>' +
+      '<text class="mlabel" x="24" y="79">Conjugación</text></g>' +
+      '</g></svg>';
+  }
+
+  /* ------------------------------------------------ antibiograma dinámico */
+  var HALO_BASE = { NIT: 30, CFR: 27, CIP: 25, AMK: 32 };
+  var HALO_IMPACT = [
+    { NIT: 0, CFR: 4, CIP: 0, AMK: 0 }, { NIT: 1, CFR: 13, CIP: 1, AMK: 0 },
+    { NIT: 2, CFR: 2, CIP: 10, AMK: 1 }, { NIT: 2, CFR: 6, CIP: 3, AMK: 2 },
+    { NIT: 3, CFR: 3, CIP: 3, AMK: 3 }
+  ];
+  var DROGAS = [{ k: "NIT", x: 118, y: 74 }, { k: "CFR", x: 232, y: 74 },
+  { k: "CIP", x: 118, y: 156 }, { k: "AMK", x: 232, y: 156 }];
+
+  function antibiogramaSVG() {
+    var s = '<svg class="main" viewBox="0 0 350 230" role="img" aria-label="Antibiograma esquemático">' +
+      '<defs><radialGradient id="wet2" cx="32%" cy="22%">' +
+      '<stop offset="0%" stop-color="#FFFFFF" stop-opacity=".18"/><stop offset="60%" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>' +
+      '<circle cx="175" cy="115" r="108" fill="#0A2E38" stroke="#1E6C80" stroke-width="6"/>' +
+      '<circle id="agarFill" cx="175" cy="115" r="101" fill="#123A2E" fill-opacity=".62" style="transition:fill 1.2s"/>' +
+      '<g id="colonias"></g>';
+    DROGAS.forEach(function (d) {
+      s += '<circle class="halo" id="halo' + d.k + '" cx="' + d.x + '" cy="' + d.y + '" r="26" fill="#0A2E38" opacity=".92" style="transition:r 1s cubic-bezier(.2,.8,.2,1)"/>';
+    });
+    DROGAS.forEach(function (d) {
+      s += '<circle cx="' + d.x + '" cy="' + d.y + '" r="12" fill="#EAF7F8"/>' +
+        '<text x="' + d.x + '" y="' + (d.y + 4) + '" text-anchor="middle" font-size="10" font-family="Orbitron, ui-monospace, monospace" fill="#07333F">' + d.k + '</text>';
+    });
+    return s + '<circle cx="175" cy="115" r="101" fill="url(#wet2)" pointer-events="none"/></svg>';
+  }
+
+  function pintarColonias() {
+    var g = el("colonias"); if (!g) return;
+    var n = 14 + S.mecanismos.length * 7, h = "", seed = 33;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (var i = 0; i < n; i++) {
+      var a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 96;
+      var cx = 175 + Math.cos(a) * rr, cy = 115 + Math.sin(a) * rr;
+      h += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (2 + rnd() * 4).toFixed(1) +
+        '" fill="#E0709B" opacity="' + (0.3 + rnd() * 0.4).toFixed(2) + '" style="transition:r .9s"/>';
+    }
+    g.innerHTML = h;
+  }
+
+  function placaMsg(ok) {
+    var m = el("plateMsg"); if (!m) return;
+    m.textContent = ok ? "Actividad antimicrobiana recuperada" : "Crecimiento dentro del halo de inhibición";
+    m.className = "plate-msg on " + (ok ? "good" : "bad");
+    setTimeout(function () { m.className = "plate-msg " + (ok ? "good" : "bad"); }, 3400);
+  }
+
+  /* ------------------------------------------------- bacterias secundarias */
+  function objetivoSwarm() { return Math.min(8, 2 + S.mecanismos.length * 1.3 | 0); }
+  function nuevaSb(pop) {
+    var d = document.createElement("span");
+    var rapido = S.mecanismos.length >= 3;
+    var dur = (rapido ? 6 + Math.random() * 6 : 11 + Math.random() * 13).toFixed(1);
+    var cls = Math.random() < .35 ? " b1" : (Math.random() < .3 ? " b2" : "");
+    d.className = "sb" + cls;
+    d.style.left = (8 + Math.random() * 76).toFixed(1) + "%";
+    d.style.top = (10 + Math.random() * 74).toFixed(1) + "%";
+    d.style.animation = (pop && !FX.off ? "pop .8s ease both, " : "") +
+      "drift " + dur + "s linear -" + (Math.random() * 10).toFixed(1) + "s infinite";
+    return d;
+  }
+  function syncSwarm() {
+    var c = el("swarm"); if (!c) return;
+    var vivos = Array.prototype.filter.call(c.children, function (x) { return !x.classList.contains("die"); });
+    var quiero = objetivoSwarm();
+    while (vivos.length < quiero) { var d = nuevaSb(vivos.length > 0); c.appendChild(d); vivos.push(d); }
+    while (vivos.length > quiero) {
+      var v = vivos.pop();
+      if (FX.off) { if (v.parentNode) v.parentNode.removeChild(v); }
+      else {
+        v.classList.add("die");
+        v.style.animation = "die .7s ease forwards";
+        (function (x) { setTimeout(function () { if (x.parentNode) x.parentNode.removeChild(x); }, 750); })(v);
+      }
+    }
+  }
+
+  /* ================================================== render del monitor */
+  function renderMonitor() {
+    var r = nivelRiesgo();
+    el("monitor").innerHTML =
+      '<div class="mon-h"><p class="eyebrow" style="margin:0">Monitor microbiológico</p>' +
+      '<span class="status" id="statusChip">' + r.txt + '</span></div>' +
+      '<div class="stage" id="stage"><div id="swarm"></div>' + bacteriaSVG() + '</div>' +
+      '<p class="stagefoot"><i>Escherichia coli</i> · bacilo gramnegativo</p>' +
+      '<div class="ecg"><svg viewBox="0 0 300 44" preserveAspectRatio="none"><path d="M0 22 L40 22 L48 8 L56 36 L64 22 L110 22 L118 12 L126 32 L134 22 L180 22 L188 6 L196 38 L204 22 L250 22 L258 14 L266 30 L274 22 L300 22"/></svg></div>' +
+      '<div class="leds" id="leds"></div>' +
+      '<div class="meters">' +
+      '<div><div class="meter-row"><span>Avance</span><b id="mProg"></b></div><div class="bar"><i id="barProg"></i></div></div>' +
+      '<div><div class="meter-row"><span>Puntaje</span><b id="mScore"></b></div><div class="bar"><i id="barScore"></i></div></div>' +
+      '<div><div class="meter-row"><span>Riesgo clínico</span><b id="mRisk"></b></div><div class="bar risk"><i id="barRisk"></i></div></div>' +
+      '<div><div class="meter-row"><span>Carga bacteriana</span><b id="mLoad"></b></div><div class="bar load"><i id="barLoad"></i></div></div>' +
+      '</div>' +
+      '<div class="mechlist"><p class="rail-h">Mecanismos de resistencia activos · <span id="mCount"></span></p><ul id="mechUl"></ul></div>' +
+      '<div class="stage" style="margin-top:16px">' + antibiogramaSVG() + '</div>' +
+      '<p class="plate-msg" id="plateMsg"></p>' +
+      '<p class="stagefoot">Antibiograma esquemático · halos de inhibición</p>' +
+      '<p class="small muted" style="margin:8px 0 0;font-size:11.5px">Representación cualitativa. El protocolo no define puntos de corte de halos: los diámetros no representan valores de laboratorio.</p>';
+    pintarColonias();
+    syncSwarm();
+    updateMonitor();
+  }
+
+  function countTo(node, to) {
+    if (!node) return;
+    var from = parseInt(node.getAttribute("data-v") || "0", 10);
+    node.setAttribute("data-v", to);
+    if (FX.off) { node.textContent = to; return; }
+    var t0 = null, dur = 700;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      node.textContent = Math.round(from + (to - from) * p);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function updateMonitor() {
+    aplicarEstado();
+    var r = nivelRiesgo(), n = S.mecanismos.length;
+    var g = el("bactG");
+    if (g) g.setAttribute("transform", "translate(200,150) scale(" + (0.82 + n * 0.075).toFixed(3) + ")");
+    ["mBase", "mBlee", "mEff", "mPor", "mConj"].forEach(function (id, i) {
+      var node = el(id);
+      if (node) node.classList.toggle("on", S.mecanismos.indexOf(i) >= 0);
+    });
+    var por = el("porins");
+    if (por) por.setAttribute("opacity", S.mecanismos.indexOf(3) >= 0 ? "0.12" : "1");
+    var af = el("agarFill");
+    if (af) af.setAttribute("fill", AGAR[estadoIdx()]);
+
+    ["NIT", "CFR", "CIP", "AMK"].forEach(function (k) {
+      var v = HALO_BASE[k] + Math.min(S.bonus * 1.5, 5);
+      S.mecanismos.forEach(function (m) { v -= HALO_IMPACT[m][k]; });
+      var h = el("halo" + k);
+      if (h) h.setAttribute("r", Math.max(13, v).toFixed(1));
+    });
+
+    var chip = el("statusChip");
+    if (chip) { chip.textContent = r.txt; chip.classList.toggle("crit", r.i >= 2); }
+    var leds = el("leds");
+    if (leds) {
+      var lh = "";
+      for (var i = 0; i < 5; i++) lh += '<span class="led' + (i < (5 - n) ? " on" : "") + '"></span>';
+      leds.innerHTML = lh;
+    }
+    if (el("mProg")) {
+      el("mProg").textContent = Math.min(S.q + 1, QUESTIONS.length) + " de " + QUESTIONS.length;
+      el("barProg").style.width = Math.round((S.respuestas.length / QUESTIONS.length) * 100) + "%";
+      el("mScore").textContent = S.puntaje + " / 100";
+      el("barScore").style.width = S.puntaje + "%";
+      el("mRisk").textContent = r.lab;
+      el("barRisk").style.width = Math.min(100, (n / 5) * 100) + "%";
+      countTo(el("mLoad"), cargaBact());
+      el("barLoad").style.width = Math.min(100, (n / 5) * 100) + "%";
+      el("mCount").textContent = n;
+      el("mechUl").innerHTML = n === 0
+        ? '<li class="none">Sin mecanismos activos detectados</li>'
+        : S.mecanismos.slice().sort(function (a, b) { return a - b; }).map(function (i) {
+          return "<li>" + MECH[i].corto + "</li>";
+        }).join("");
+    }
+    syncSwarm();
+  }
+
+  /* ============================================ efectos de enfrentamiento */
+  function ringAt(x, y, bad) {
+    var d = document.createElement("div");
+    d.className = "ring" + (bad ? " bad" : "");
+    d.style.left = x + "px"; d.style.top = y + "px";
+    fxLayer().appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 1200);
+  }
+  function fragsAt(x, y) {
+    for (var i = 0; i < 7; i++) {
+      var f = document.createElement("div");
+      f.className = "frag";
+      f.style.left = x + "px"; f.style.top = y + "px";
+      f.style.setProperty("--dx", ((Math.random() - .5) * 150).toFixed(0) + "px");
+      f.style.setProperty("--dy", ((Math.random() - .5) * 150).toFixed(0) + "px");
+      f.style.animationDelay = (i * 0.03) + "s";
+      fxLayer().appendChild(f);
+      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 1100); })(f);
+    }
+  }
+  function centro(node) {
+    var b = node.getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+  }
+
+  function secuencia(btn, ok, mech, done) {
+    btn.classList.add(ok ? "firing-ok" : "firing-bad");
+    var stage = el("stage"), bact = el("bactG");
+    if (FX.off || !stage) { setTimeout(done, 120); return; }
+    var a = centro(btn), b = centro(stage);
+    var p = document.createElement("div");
+    p.className = "proj spin";
+    p.innerHTML = '<div class="disc">' + (FX_TAG[S.q] || "ATB") + '</div>';
+    p.style.transform = "translate(" + a.x + "px," + a.y + "px)";
+    fxLayer().appendChild(p);
+    p.offsetWidth;
+    p.style.transition = "transform .46s cubic-bezier(.4,0,.7,.4)";
+    p.style.transform = "translate(" + ((a.x + b.x) / 2) + "px," + (Math.min(a.y, b.y) - 60) + "px)";
+    setTimeout(function () {
+      p.style.transition = "transform .42s cubic-bezier(.3,.6,.4,1)";
+      p.style.transform = "translate(" + b.x + "px," + b.y + "px)";
+    }, 460);
+
+    setTimeout(function () {
+      if (ok) {
+        ringAt(b.x, b.y, false);
+        setTimeout(function () { ringAt(b.x, b.y, false); }, 220);
+        if (bact) { bact.classList.add("hit"); setTimeout(function () { bact.classList.remove("hit"); }, 620); }
+        p.style.transition = "transform .4s ease,opacity .4s ease";
+        p.style.transform = "translate(" + b.x + "px," + b.y + "px) scale(2.4)";
+        p.style.opacity = "0";
+      } else {
+        var modo = MODO_DEFENSA[mech] || "bounce";
+        ringAt(b.x, b.y, true);
+        if (el("monitor")) { el("monitor").classList.add("shake"); setTimeout(function () { el("monitor").classList.remove("shake"); }, 520); }
+        if (modo === "fragment" || modo === "shatter") {
+          fragsAt(b.x, b.y);
+          p.style.transition = "opacity .18s"; p.style.opacity = "0";
+        } else if (modo === "eject") {
+          p.style.transition = "transform .55s cubic-bezier(.2,.9,.3,1),opacity .55s";
+          p.style.transform = "translate(" + (b.x + 150) + "px," + (b.y - 40) + "px) scale(.6)";
+          p.style.opacity = "0";
+        } else if (modo === "bounce") {
+          p.style.transition = "transform .55s cubic-bezier(.2,.9,.3,1),opacity .55s";
+          p.style.transform = "translate(" + (a.x + (b.x - a.x) * .25) + "px," + (b.y + 90) + "px) rotate(140deg) scale(.7)";
+          p.style.opacity = "0";
+        } else {
+          p.style.transition = "transform .6s ease,opacity .6s ease,filter .6s";
+          p.style.transform = "translate(" + b.x + "px," + b.y + "px) scale(.25)";
+          p.style.filter = "blur(3px)"; p.style.opacity = "0";
+        }
+      }
+      setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 700);
+    }, 900);
+
+    setTimeout(done, 1500);
+  }
+
+  function alarma(on) {
+    var b = el("alertBanner");
+    if (!b) return;
+    if (on && !FX.off) {
+      b.classList.add("on");
+      var g = el("glitch"); g.classList.add("on");
+      setTimeout(function () { g.classList.remove("on"); }, 900);
+      setTimeout(function () { b.classList.remove("on"); }, 2600);
+    } else { b.classList.remove("on"); }
+  }
+
+  /* ================================================ transición de etapa */
+  function transicion(idx, cb) {
+    var t = el("qtrans");
+    if (!t || FX.off) { cb(); return; }
+    var r = nivelRiesgo();
+    t.innerHTML = '<div class="in">' +
+      '<p class="lbl">' + NARRA[idx % NARRA.length] + '</p>' +
+      '<h3>Etapa ' + (idx + 1) + ' de ' + QUESTIONS.length + '</h3>' +
+      '<p class="muted small">' + QUESTIONS[idx].etapa + '</p>' +
+      '<div class="rows">' +
+      '<div><span>Estado del laboratorio</span><b>' + r.lab + '</b></div>' +
+      '<div><span>Mecanismos activos</span><b>' + S.mecanismos.length + ' de 5</b></div>' +
+      '<div><span>Carga bacteriana</span><b>' + cargaBact() + '</b></div>' +
+      '</div><div class="ldr"><i></i></div></div>';
+    t.classList.add("on");
+    setTimeout(function () { t.classList.remove("on"); cb(); }, 1050);
+  }
+
+  /* ==================================================== render de pregunta */
+  function renderQuestion() {
+    var q = QUESTIONS[S.q];
+    S.respondida = false;
+    var letras = ["A", "B", "C", "D"];
+    el("qcard").innerHTML =
+      '<div class="qhead"><span class="qtype">' + q.tipo + '</span>' +
+      '<span class="qnum">Pregunta ' + (S.q + 1) + ' de ' + QUESTIONS.length + ' · ' + S.puntaje + ' pts</span></div>' +
+      '<div class="vignette"><span class="tag">' + q.etapa + '</span><p>' + q.caso + '</p></div>' +
+      '<p class="qtext">' + q.pregunta + '</p>' +
+      '<div class="opts" id="opts">' +
+      q.opciones.map(function (o, i) {
+        return '<button class="opt" type="button" data-i="' + i + '"><span class="key">' + letras[i] + '</span><span>' + o + '</span></button>';
+      }).join("") +
+      '</div><div id="fbBox" aria-live="polite"></div>';
+    Array.prototype.forEach.call(el("opts").querySelectorAll(".opt"), function (b) {
+      b.addEventListener("click", function () { responder(parseInt(b.getAttribute("data-i"), 10), b); });
+    });
+    updateMonitor();
+  }
+
+  function responder(i, btn) {
+    if (S.respondida) return;
+    S.respondida = true;
+    var q = QUESTIONS[S.q], ok = (i === q.correcta);
+    var quitado = -1, nuevo = -1;
+
+    if (ok) {
+      if (S.mecanismos.length) {
+        quitado = S.mecanismos.slice().sort(function (a, b) { return b - a; })[0];
+      }
+    } else {
+      var libres = [0, 1, 2, 3, 4].filter(function (m) { return S.mecanismos.indexOf(m) < 0; });
+      if (libres.length) nuevo = libres[0];
+    }
+
+    Array.prototype.forEach.call(el("opts").querySelectorAll(".opt"), function (b) {
+      b.disabled = true;
+    });
+    announce(ok ? "Respuesta correcta." : "Respuesta incorrecta.");
+    if (!ok) alarma(true);
+
+    secuencia(btn, ok, ok ? -1 : nuevo, function () {
+      var evoTxt;
+      if (ok) {
+        S.puntaje += PTS; S.correctas++;
+        if (quitado >= 0) {
+          var node = el(["mBase", "mBlee", "mEff", "mPor", "mConj"][quitado]);
+          if (node && !FX.off) { node.classList.add("detach"); setTimeout(function () { node.classList.remove("detach"); }, 1000); }
+          S.mecanismos = S.mecanismos.filter(function (m) { return m !== quitado; });
+          evoTxt = "▼ " + MSG_BIEN[1] + " Se pierde: " + MECH[quitado].corto + ".";
+        } else { S.bonus++; evoTxt = "▼ " + MSG_BIEN[2] + " " + MSG_BIEN[3]; }
+      } else {
+        if (nuevo >= 0) {
+          S.mecanismos.push(nuevo);
+          evoTxt = "▲ " + MSG_MAL[2] + " Adquiere: " + MECH[nuevo].corto + ".";
+        } else { evoTxt = "▲ " + MSG_MAL[4] + " " + MSG_MAL[3]; }
+      }
+      S.respuestas.push({ q: S.q, elegida: i, ok: ok });
+
+      Array.prototype.forEach.call(el("opts").querySelectorAll(".opt"), function (b) {
+        var bi = parseInt(b.getAttribute("data-i"), 10);
+        b.classList.remove("firing-ok", "firing-bad");
+        if (bi === q.correcta) b.classList.add("ok");
+        else if (bi === i) b.classList.add("bad");
+        else b.classList.add("dim");
+      });
+
+      updateMonitor();
+      pintarColonias();
+      placaMsg(ok);
+      if (!ok && nuevo >= 0 && !FX.off) {
+        var nn = el(["mBase", "mBlee", "mEff", "mPor", "mConj"][nuevo]);
+        if (nn) { nn.classList.add("arrive"); setTimeout(function () { nn.classList.remove("arrive"); }, 800); }
+      }
+
+      var chipTxt = ok ? MSG_FX_OK[S.correctas % MSG_FX_OK.length] : MSG_FX_BAD[S.respuestas.length % MSG_FX_BAD.length];
+      var esUltima = (S.q === QUESTIONS.length - 1);
+      el("fbBox").innerHTML =
+        '<div class="chip ' + (ok ? "good" : "bad") + '"><b>' + chipTxt + '</b></div>' +
+        '<div class="fb ' + (ok ? "good" : "bad") + '">' +
+        '<div class="fb-h">' + (ok ? "Conducta correcta según el protocolo" : "Conducta no recomendada") + '</div>' +
+        '<p class="evolve">' + evoTxt + '</p>' +
+        (ok ? "" : '<p>' + q.corrige + '</p>') +
+        '<p>' + q.explica + '</p>' +
+        '<p class="ref">Protocolo · ' + q.ref + '</p>' +
+        '<div class="fb-actions"><button class="btn ' + (ok ? "btn-primary" : "btn-ghost") + '" id="btnNext" type="button">' +
+        (esUltima ? "Ver resultado" : "Continuar el caso") + '</button></div></div>';
+      el("btnNext").addEventListener("click", function () {
+        if (esUltima) { S.q = QUESTIONS.length; updateMonitor(); mostrarResultado(); }
+        else {
+          S.q++;
+          transicion(S.q, function () { renderQuestion(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+        }
+      });
+      el("btnNext").focus();
+    });
+  }
+
+  var MSG_FX_OK = [
+    "Intervención antimicrobiana efectiva",
+    "Mecanismo de resistencia neutralizado",
+    "Susceptibilidad en recuperación",
+    "Carga bacteriana en descenso",
+    "Contención microbiológica restablecida"
+  ];
+  var MSG_FX_BAD = [
+    "Tratamiento inefectivo",
+    "Nuevo mecanismo de resistencia detectado",
+    "Disminución de la susceptibilidad",
+    "Falla parcial de contención",
+    "Aumenta el riesgo de fracaso terapéutico"
+  ];
+
+  /* ====================================================== resultado final */
+  function codigoDiploma() {
+    var d = new Date(), p = function (x) { return (x < 10 ? "0" : "") + x; };
+    return "ITU-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" +
+      Math.random().toString(36).slice(2, 7).toUpperCase();
+  }
+  var CODIGO = "";
+  function fechaLarga() {
+    var m = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    var d = new Date();
+    return d.getDate() + " de " + m[d.getMonth()] + " de " + d.getFullYear();
+  }
+
+  function confeti() {
+    if (FX.off) return;
+    var formas = [
+      '<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="#36E0CE" stroke-width="2"/></svg>',
+      '<svg width="14" height="14" viewBox="0 0 14 14"><polygon points="7,1 13,4.5 13,9.5 7,13 1,9.5 1,4.5" fill="#55D68B" opacity=".85"/></svg>',
+      '<svg width="16" height="10" viewBox="0 0 16 10"><rect width="16" height="10" rx="5" fill="#EAF7F8" opacity=".9"/></svg>',
+      '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="4" cy="8" r="3" fill="#36E0CE"/><circle cx="12" cy="5" r="2.4" fill="#55D68B"/><line x1="4" y1="8" x2="12" y2="5" stroke="#EAF7F8" stroke-width="1.2"/></svg>'
+    ];
+    for (var i = 0; i < 42; i++) {
+      var c = document.createElement("div");
+      c.className = "conf";
+      c.innerHTML = formas[i % formas.length];
+      c.style.left = (Math.random() * 100).toFixed(1) + "%";
+      c.style.top = "-20px";
+      c.style.animationDuration = (3.2 + Math.random() * 2.6).toFixed(1) + "s";
+      c.style.animationDelay = (Math.random() * 1.4).toFixed(2) + "s";
+      fxLayer().appendChild(c);
+      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 7000); })(c);
+    }
+  }
+  function ondaTerapeutica() {
+    if (FX.off) return;
+    var w = document.createElement("div");
+    w.className = "wavefx";
+    fxLayer().appendChild(w);
+    setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 1800);
+  }
+
+  function factsHTML(gano) {
+    return '<div class="card facts ' + (gano ? "hope" : "fear") + '">' +
+      '<p class="eyebrow"' + (gano ? '' : ' style="color:#FF8A70"') + '>' +
+      (gano ? "Lo que sostiene esta decisión" : "Lo que está en juego") + '</p>' +
+      '<h3>' + (gano ? "Por qué prescribir bien cambia el resultado" : "Hasta dónde llega esto cuando se pierde el control") + '</h3>' +
+      '<p class="muted small">Cifras entregadas para esta actividad. No provienen del protocolo de infecciones comunitarias: acompáñalas de su cita institucional antes de difundirlas.</p>' +
+      '<div class="facts-grid">' +
+      AMR.map(function (a) {
+        return '<div class="fact"><b>' + a.n + '</b><p>' + a.t + '</p>' + (a.x ? '<em>' + a.x + '</em>' : '') + '</div>';
+      }).join("") +
+      '</div></div>';
+  }
+
+  function breachHTML() {
+    var colonias = "", pos = [[6, 18], [22, 62], [40, 8], [54, 74], [70, 30], [86, 66], [14, 96], [48, 40], [78, 4], [30, 34], [62, 52], [90, 88]];
+    for (var i = 0; i < pos.length; i++) {
+      colonias += '<i style="left:' + pos[i][0] + '%;top:' + pos[i][1] + '%;animation-delay:' +
+        (0.25 + i * 0.16).toFixed(2) + 's;transform:rotate(' + ((i * 37) % 70 - 35) + 'deg)"></i>';
+    }
+    return '<div class="breach">' +
+      '<svg class="biohaz" viewBox="0 0 100 100" role="img" aria-label="Símbolo de riesgo biológico">' +
+      '<g fill="none" stroke="#FF4D3D" stroke-width="9"><circle cx="50" cy="29" r="17"/><circle cx="32" cy="61" r="17"/><circle cx="68" cy="61" r="17"/></g>' +
+      '<circle cx="50" cy="50" r="12" fill="#21090D" stroke="#FF4D3D" stroke-width="4"/>' +
+      '<circle cx="50" cy="50" r="4.5" fill="#FF4D3D"/></svg>' +
+      '<span class="siren">Alerta de biocontención · nivel máximo</span>' +
+      '<h2>Desastre microbiológico: la resistencia alcanzó un nivel crítico</h2>' +
+      '<p class="lead" style="max-width:660px;margin:0 auto;color:#F5CFC6">La cepa acumuló <b>' + S.mecanismos.length +
+      ' de 5</b> mecanismos, transfirió sus plásmidos y se diseminó fuera del área de contención. El antibiograma ya no muestra halos de inhibición.</p>' +
+      '<div class="colony" aria-hidden="true">' + colonias + '</div>' +
+      '<p class="halo-dead">NIT · sin halo &nbsp;|&nbsp; CFR · sin halo &nbsp;|&nbsp; CIP · sin halo &nbsp;|&nbsp; AMK · sin halo</p>' +
+      '<div class="verdictline phase" style="animation-delay:1.9s">NINGÚN ANTIMICROBIANO DISPONIBLE RESULTA EFECTIVO</div>' +
+      '<p class="small phase" style="animation-delay:2.5s;color:#D3ABA3;margin:14px auto 0;max-width:620px">' +
+      'Escenario de simulación con fines educativos. Ninguna de las cinco decisiones del caso produce, por sí sola, una cepa panresistente en la vida real: lo que se representa es la dirección en que empuja la presión de selección cuando el protocolo no se aplica.</p>' +
+      '</div>';
+  }
+
+  function mostrarResultado() {
+    var gano = S.puntaje >= APROBACION;
+    var pct = Math.round((S.correctas / QUESTIONS.length) * 100);
+    CODIGO = codigoDiploma();
+    document.body.setAttribute("data-state", gano ? "0" : "4");
+
+    var revision = S.respuestas.map(function (r) {
+      var q = QUESTIONS[r.q];
+      return '<div class="rev-item ' + (r.ok ? "right" : "wrong") + '">' +
+        '<span class="qn">Pregunta ' + (r.q + 1) + ' · ' + q.tipo + '</span>' +
+        '<b>' + q.pregunta + '</b>' +
+        (r.ok ? '' : '<p class="yours">Tu decisión: ' + q.opciones[r.elegida] + '</p>') +
+        '<p class="correct">Respuesta recomendada: ' + q.opciones[q.correcta] + '</p>' +
+        '<p>' + q.explica + '</p>' +
+        '<p class="small muted" style="margin-top:10px">Sección del protocolo a revisar: ' + q.ref + '</p>' +
+        '</div>';
+    }).join("");
+
+    var head = gano
+      ? '<div class="card verdict win">' +
+      '<span class="pulse-ring"></span><span class="pulse-ring"></span><span class="pulse-ring"></span>' +
+      '<svg class="trophy" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<circle cx="50" cy="50" r="38" fill="none" stroke="#55D68B" stroke-width="3"/>' +
+      '<circle cx="50" cy="50" r="27" fill="none" stroke="#36E0CE" stroke-width="1.5" stroke-dasharray="4 5"/>' +
+      '<path d="M33 51 l12 13 l23 -27" fill="none" stroke="#55D68B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<p class="eyebrow" style="color:#55D68B">Contención completada</p>' +
+      '<h2>Contención completada: susceptibilidad antimicrobiana recuperada</h2>' +
+      '<p class="lead" style="max-width:660px;margin:0 auto">Lo lograste. Aplicaste el protocolo, elegiste el antimicrobiano correcto y frenaste la presión de selección: la carga bacteriana cae, los mecanismos de resistencia se pierden y la placa vuelve a mostrar halos amplios. Así es como se protege a la paciente y, al mismo tiempo, a los antibióticos que quedan.</p>'
+      : '<div class="card verdict lose">' +
+      '<p class="eyebrow" style="color:#FF4D3D">Contención perdida</p>' +
+      '<h2>La resistencia ganó esta vez</h2>' +
+      '<p class="lead" style="max-width:660px;margin:0 auto;color:#F5CFC6">No es un castigo, es una advertencia. Revisa las secciones del protocolo que aparecen abajo y vuelve a intentarlo: cada mecanismo que la bacteria adquirió aquí se pudo evitar con la conducta recomendada.</p>';
+
+    var stats = '<div class="stats">' +
+      '<div class="stat"><b>' + S.puntaje + '</b><span>Puntaje de 100</span></div>' +
+      '<div class="stat"><b>' + S.correctas + '/' + QUESTIONS.length + '</b><span>Respuestas correctas</span></div>' +
+      '<div class="stat"><b>' + pct + '%</b><span>Porcentaje de acierto</span></div>' +
+      '<div class="stat"><b>' + (gano ? "Contenida" : "Crítica") + '</b><span>Estado final</span></div>' +
+      '<div class="stat"><b>' + escapeHTML(S.nombre.split(" ")[0]) + '</b><span>Participante</span></div>' +
+      '</div></div>';
+
+    var diploma = gano
+      ? '<div class="card review">' +
+      '<p class="eyebrow">Certificación</p><h3>Diploma de participación y aprobación del desafío clínico</h3>' +
+      '<p class="muted small">Se emite a nombre de <b>' + escapeHTML(S.nombre) + '</b>' + (S.inst ? ", " + escapeHTML(S.inst) : "") +
+      '. Código único: <span class="mono">' + CODIGO + '</span></p>' +
+      '<div class="dip-form"><div><label for="inOrg">Institución organizadora que emite el diploma</label>' +
+      '<input type="text" id="inOrg" placeholder="Nombre de la institución organizadora"></div>' +
+      '<button class="btn btn-primary" id="btnPDF" type="button">Descargar diploma PDF</button></div>' +
+      '<p class="small muted" style="margin-top:12px"><span class="pend">Pendiente de definición</span> El logotipo institucional y el texto oficial del diploma no fueron entregados; el documento se emite con el texto por defecto y espacio para firma o validación institucional.</p>' +
+      '</div>' : "";
+
+    el("resultBox").innerHTML = (gano ? "" : breachHTML()) + head + stats + diploma + factsHTML(gano) +
+      '<div class="card review">' +
+      '<p class="eyebrow">' + (gano ? "Revisión del caso" : "Decisiones a corregir") + '</p>' +
+      '<h3>Recorrido del caso clínico</h3>' + revision +
+      '<div class="actions">' +
+      '<button class="btn btn-ghost" id="btnBackDash" type="button">Revisar protocolo</button>' +
+      '<button class="btn ' + (gano ? "btn-primary" : "btn-danger") + '" id="btnAgain" type="button">' +
+      (gano ? "Repetir el desafío" : "Reiniciar contención") + '</button>' +
+      '</div></div>';
+
+    if (gano) el("btnPDF").addEventListener("click", generarDiploma);
+    el("btnBackDash").addEventListener("click", function () { show("scDash"); });
+    el("btnAgain").addEventListener("click", iniciarJuego);
+    show("scResult");
+    announce(gano ? "Desafío superado." : "Desafío no superado.");
+    if (gano) { ondaTerapeutica(); setTimeout(confeti, 600); }
+    else { alarma(true); }
+  }
+
+  /* ============================================================ diploma PDF */
+  function generarDiploma() {
+    var org = (el("inOrg").value || "").trim() || "[Institución organizadora pendiente de definición]";
+    var pct = Math.round((S.correctas / QUESTIONS.length) * 100);
+    var lib = window.jspdf;
+    if (!lib || !lib.jsPDF) { diplomaHTML(org, pct); return; }
+    try {
+      var doc = new lib.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      var W = 297, H = 210;
+      doc.setFillColor(255, 255, 255); doc.rect(0, 0, W, H, "F");
+      doc.setDrawColor(11, 48, 66); doc.setLineWidth(1.6); doc.rect(10, 10, W - 20, H - 20);
+      doc.setDrawColor(54, 224, 206); doc.setLineWidth(0.5); doc.rect(13, 13, W - 26, H - 26);
+      doc.setFillColor(11, 48, 66); doc.rect(13, 13, W - 26, 22, "F");
+      doc.setTextColor(234, 247, 248); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+      doc.text("DIPLOMA DE PARTICIPACIÓN Y APROBACIÓN DEL DESAFÍO CLÍNICO", W / 2, 27, { align: "center" });
+      doc.setTextColor(90, 110, 122); doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
+      doc.text(org.toUpperCase(), W / 2, 46, { align: "center" });
+      doc.setTextColor(30, 45, 56); doc.setFontSize(11);
+      doc.text("Certifica que", W / 2, 60, { align: "center" });
+      doc.setFont("helvetica", "bold"); doc.setFontSize(28); doc.setTextColor(11, 48, 66);
+      doc.text(S.nombre, W / 2, 76, { align: "center", maxWidth: W - 60 });
+      doc.setDrawColor(54, 224, 206); doc.setLineWidth(0.8);
+      doc.line(W / 2 - 45, 82, W / 2 + 45, 82);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.setTextColor(40, 58, 70);
+      var linea = S.inst ? "de " + S.inst : "";
+      if (linea) doc.text(linea, W / 2, 90, { align: "center", maxWidth: W - 70 });
+      doc.setFontSize(11.5);
+      doc.text(
+        "participó y aprobó la actividad de capacitación «Desafío Clínico ITU: aplicación del protocolo\n" +
+        "de tratamiento ambulatorio de la infección urinaria», basada en la Orientación técnica para el uso\n" +
+        "de antibióticos en infecciones comunitarias de manejo ambulatorio.",
+        W / 2, linea ? 102 : 98, { align: "center", lineHeightFactor: 1.6 });
+      var boxY = 126;
+      doc.setDrawColor(200, 215, 222); doc.setLineWidth(0.4);
+      doc.roundedRect(48, boxY, W - 96, 26, 2, 2);
+      var cols = [["PUNTAJE OBTENIDO", S.puntaje + " / 100"], ["RESPUESTAS CORRECTAS", S.correctas + " de " + QUESTIONS.length],
+      ["PORCENTAJE DE ACIERTO", pct + "%"], ["FECHA", fechaLarga()]];
+      var cw = (W - 96) / 4;
+      cols.forEach(function (c, i) {
+        var cx = 48 + cw * i + cw / 2;
+        doc.setFontSize(6.6); doc.setTextColor(120, 140, 150);
+        doc.text(c[0], cx, boxY + 9, { align: "center" });
+        doc.setFontSize(11); doc.setTextColor(11, 48, 66); doc.setFont("helvetica", "bold");
+        doc.text(String(c[1]), cx, boxY + 18, { align: "center" });
+        doc.setFont("helvetica", "normal");
+      });
+      doc.setDrawColor(90, 110, 122); doc.setLineWidth(0.4);
+      doc.line(W / 2 - 42, 174, W / 2 + 42, 174);
+      doc.setFontSize(8.5); doc.setTextColor(90, 110, 122);
+      doc.text("Firma o validación institucional", W / 2, 180, { align: "center" });
+      doc.setFontSize(7.5); doc.setTextColor(130, 150, 160);
+      doc.text("Código de verificación: " + CODIGO, 20, H - 16);
+      doc.text("Protocolo: Tratamiento ambulatorio de la infección urinaria", W - 20, H - 16, { align: "right" });
+      doc.save("Diploma-DesafioITU-" + CODIGO + ".pdf");
+    } catch (e) { diplomaHTML(org, pct); }
+  }
+
+  function diplomaHTML(org, pct) {
+    var w = window.open("", "_blank");
+    if (!w) { alert("No fue posible generar el PDF. Habilita las ventanas emergentes e inténtalo de nuevo."); return; }
+    w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Diploma ' + CODIGO + '</title>' +
+      '<style>@page{size:A4 landscape;margin:12mm}body{font-family:Georgia,serif;color:#0B3042;text-align:center;padding:30px;border:3px double #0B3042}' +
+      'h1{font-size:20px;letter-spacing:.08em;text-transform:uppercase}h2{font-size:34px;margin:26px 0 6px}hr{width:200px;border:0;border-top:2px solid #36E0CE}' +
+      'table{margin:26px auto;border-collapse:collapse}td{padding:8px 22px;font-size:14px}.k{font-size:9px;letter-spacing:.14em;color:#5A6E7A;text-transform:uppercase}' +
+      '.sig{margin-top:60px}.sig div{width:240px;border-top:1px solid #5A6E7A;margin:0 auto;padding-top:6px;font-size:11px;color:#5A6E7A}' +
+      '.code{margin-top:26px;font-size:10px;color:#7A8E99}</style></head><body>' +
+      '<p style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5A6E7A">' + escapeHTML(org) + '</p>' +
+      '<h1>Diploma de participación y aprobación del desafío clínico</h1>' +
+      '<p>Certifica que</p><h2>' + escapeHTML(S.nombre) + '</h2><hr>' +
+      (S.inst ? '<p>' + escapeHTML(S.inst) + '</p>' : '') +
+      '<p style="max-width:640px;margin:18px auto;font-size:14px">participó y aprobó la actividad «Desafío Clínico ITU: aplicación del protocolo de tratamiento ambulatorio de la infección urinaria», basada en la Orientación técnica para el uso de antibióticos en infecciones comunitarias de manejo ambulatorio.</p>' +
+      '<table><tr><td class="k">Puntaje</td><td class="k">Correctas</td><td class="k">Acierto</td><td class="k">Fecha</td></tr>' +
+      '<tr><td><b>' + S.puntaje + ' / 100</b></td><td><b>' + S.correctas + ' de ' + QUESTIONS.length + '</b></td><td><b>' + pct + '%</b></td><td><b>' + fechaLarga() + '</b></td></tr></table>' +
+      '<div class="sig"><div>Firma o validación institucional</div></div>' +
+      '<p class="code">Código de verificación: ' + CODIGO + '</p></body></html>');
+    w.document.close();
+    setTimeout(function () { w.print(); }, 350);
+  }
+
+  /* ============================================================== navegación */
+  function show(id) {
+    ["scWelcome", "scDash", "scGame", "scResult"].forEach(function (s) {
+      el(s).classList.toggle("on", s === id);
+    });
+    el("topbar").classList.toggle("on", id !== "scWelcome");
+    el("btnToDash").style.display = (id === "scDash") ? "none" : "";
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function renderRail(sel) {
+    el("rail").innerHTML = '<p class="rail-h">Protocolo</p>' + SECCIONES.map(function (s, i) {
+      return '<button type="button" data-i="' + i + '" class="' + (i === sel ? "sel" : "") + '"><i>' + s.n + '</i>' + s.t + '</button>';
+    }).join("");
+    Array.prototype.forEach.call(el("rail").querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () { abrirSeccion(parseInt(b.getAttribute("data-i"), 10)); });
+    });
+  }
+  function abrirSeccion(i) {
+    var s = SECCIONES[i];
+    renderRail(i);
+    el("doc").innerHTML =
+      '<p class="eyebrow">Sección ' + s.n + ' de ' + SECCIONES.length + '</p>' +
+      '<h2>' + s.t + '</h2><span class="src">' + s.src + '</span>' + s.html +
+      '<div class="startbar">' +
+      '<button class="btn btn-primary" id="btnStart" type="button">Iniciar desafío clínico</button>' +
+      (i < SECCIONES.length - 1 ? '<button class="btn btn-ghost" id="btnNextSec" type="button">Siguiente sección</button>' : '') +
+      '<span class="small muted">Puedes explorar libremente antes de comenzar. El desafío tiene ' + QUESTIONS.length +
+      ' preguntas y se aprueba con ' + APROBACION + ' puntos, es decir ' + (APROBACION / PTS) + ' respuestas correctas.</span>' +
+      '</div>';
+    el("doc").classList.add("flash");
+    setTimeout(function () { el("doc").classList.remove("flash"); }, 900);
+    el("btnStart").addEventListener("click", iniciarJuego);
+    if (el("btnNextSec")) el("btnNextSec").addEventListener("click", function () { abrirSeccion(i + 1); el("doc").focus(); });
+    if (window.innerWidth > 880) el("doc").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function iniciarJuego() {
+    S.q = 0; S.puntaje = 0; S.correctas = 0; S.mecanismos = [0]; S.respuestas = []; S.bonus = 0;
+    aplicarEstado();
+    show("scGame");
+    renderMonitor();
+    renderQuestion();
+    transicion(0, function () { });
+  }
+
+  function toggleFx() {
+    FX.off = !FX.off;
+    document.body.classList.toggle("no-fx", FX.off);
+    var b = el("btnFx");
+    b.textContent = FX.off ? "Activar animaciones" : "Reducir animaciones";
+    b.setAttribute("aria-pressed", FX.off ? "true" : "false");
+    b.classList.toggle("act", FX.off);
+    announce(FX.off ? "Animaciones reducidas." : "Animaciones activadas.");
+    syncSwarm();
+  }
+
+  /* ================================================================= arranque */
+  function entrar() {
+    var n = el("inName").value.trim();
+    if (n.length < 3) { el("nameErr").textContent = "Escribe tu nombre completo para continuar."; el("inName").focus(); return; }
+    S.nombre = n; S.inst = el("inInst").value.trim();
+    el("nameErr").textContent = "";
+    el("whoBox").innerHTML = "Participante: <b>" + escapeHTML(S.nombre) + "</b>" +
+      (S.inst ? ' <span class="muted">· ' + escapeHTML(S.inst) + "</span>" : "");
+    renderRail(0); abrirSeccion(0); show("scDash");
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        FX.off = true; document.body.classList.add("no-fx");
+        var b = el("btnFx"); b.textContent = "Activar animaciones"; b.setAttribute("aria-pressed", "true"); b.classList.add("act");
+      }
+    } catch (e) { }
+    buildMotes();
+    aplicarEstado();
+    el("dishwrap").innerHTML = dishSVG();
+    el("btnEnter").addEventListener("click", entrar);
+    el("inName").addEventListener("keydown", function (e) { if (e.key === "Enter") entrar(); });
+    el("inInst").addEventListener("keydown", function (e) { if (e.key === "Enter") entrar(); });
+    el("btnFx").addEventListener("click", toggleFx);
+    el("btnToDash").addEventListener("click", function () { show("scDash"); });
+    el("btnReset").addEventListener("click", function () {
+      if (confirm("¿Salir de la actividad? Se perderá el avance del desafío.")) location.reload();
+    });
+  });
+})();
+
+</script>
+</body>
+</html>
